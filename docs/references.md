@@ -1,0 +1,96 @@
+# References Index
+
+Official documentation links below are the canonical project sites; **confirm versions and details at implementation time** and record installed versions here once Phase 0 pins them (none installed yet).
+
+## Problem Area to Reference Map
+| Problem Area | Reference |
+|---|---|
+| Project requirements | [problem.md](../problem.md) |
+| Project scope and traceability | [plan.md](plan.md) |
+| Current implementation task | [implementation_plan.md](implementation_plan.md) |
+| System design | [architecture.md](architecture.md) |
+| Previous work and next step | [progress.md](progress.md) |
+| Technical decisions | [decisions.md](decisions.md) |
+| Known errors | [troubleshooting.md](troubleshooting.md) |
+| Testing requirements | [testing.md](testing.md) |
+| Agent workflow | [../AGENTS.md](../AGENTS.md) |
+
+## Phase to Reference Map
+| Phase | Primary references |
+|---|---|
+| P0 | Node, npm workspaces, Fastify, Next.js, Docker, Vitest |
+| P1 | Fastify, bcryptjs, JWT library, zod, OWASP |
+| P2 | node-postgres, PostgreSQL docs, architecture (data model) |
+| P3 | `ws`, MDN WebSocket, architecture (replay) |
+| P4 | PostgreSQL (constraints, transactions), ADR-008 |
+| P5 | Groq docs, ADR-009 |
+| P6 | Groq docs, ADR-011, ADR-012 |
+| P7–P8 | Next.js, React, MDN, WAI-ARIA APG, WCAG |
+| P9 | Redis, PostgreSQL advisory locks, ADR-013 |
+| P10 | ADR-012 |
+| P11 | web.dev PWA, MDN Service Worker |
+| P12 | OWASP, Vitest, k6 (optional) |
+| P13 | Docker, Vercel, Render docs |
+
+## External Documentation (official)
+| Tech | URL |
+|---|---|
+| Node.js | https://nodejs.org/docs/latest/api/ |
+| TypeScript | https://www.typescriptlang.org/docs/ |
+| Fastify | https://fastify.dev/docs/latest/ |
+| ws (WebSocket library) | https://github.com/websockets/ws |
+| MDN WebSocket API | https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API |
+| Next.js | https://nextjs.org/docs |
+| React | https://react.dev |
+| PostgreSQL | https://www.postgresql.org/docs/ |
+| node-postgres | https://node-postgres.com |
+| Redis | https://redis.io/docs/ |
+| Groq API | https://console.groq.com/docs |
+| Zod | https://zod.dev |
+| Vitest | https://vitest.dev |
+| Docker | https://docs.docker.com |
+| Vercel | https://vercel.com/docs |
+| Render (backend host, ADR-020) | https://render.com/docs |
+| MDN Service Workers | https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API |
+| web.dev PWA | https://web.dev/learn/pwa |
+| WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/ |
+| WCAG quick reference | https://www.w3.org/WAI/WCAG22/quickref/ |
+| OWASP Top 10 | https://owasp.org/www-project-top-ten/ |
+| Grafana k6 (optional load tool) | https://grafana.com/docs/k6/latest/ |
+
+Libraries with unconfirmed choice (find official docs when selected): bcryptjs, JWT plugin (`@fastify/jwt`), CORS plugin, service worker tooling for Next.js (decided in P11 via ADR). Backend host: Render (confirmed).
+
+## Installed Versions (pinned by package-lock.json, 2026-12-21)
+Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, tsx 4.23.16, zod 4.6.7, pg 8.23.1, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
+
+## Internal Source Files
+Files marked **(exists)** are in the repo as of the end of Phase 0; all others are **planned**.
+
+| File | Responsibility |
+|---|---|
+| `apps/api/src/app.ts` (exists) | App factory |
+| `apps/api/src/server.ts` (exists) | Entrypoint; loads `.env`, validated config |
+| `apps/api/src/config.ts` (exists) | zod env config |
+| `apps/api/src/db/pool.ts`, `db/migrate.ts` (exists) | pg pool; SQL migration runner |
+| `apps/api/test/helpers/db.ts` (exists) | Isolated test schema helper |
+| `apps/web/src/lib/config.ts` (exists) | Public API/WS URLs |
+
+Planned files:
+
+| File | Responsibility |
+|---|---|
+| `apps/api/src/modules/simulator/engine.ts` | Pure ball generation |
+| `apps/api/src/modules/simulator/runner.ts` | Timer, persistence, events |
+| `apps/api/src/modules/balls/repo.ts` | Seq allocation, `listSince` |
+| `apps/api/src/modules/realtime/*` | Hub, replay, fan-out |
+| `apps/api/src/modules/predictions/*` | Windows, scoring, leaderboard |
+| `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*` | Chat, moderation, limits |
+| `apps/api/src/modules/llm/*` | LLM gateway |
+| `apps/api/src/modules/commentary/*`, `ask/*`, `summary/*` | AI features |
+| `packages/shared/src/scoreboard.ts` | Scoreboard calculator |
+| `packages/shared/src/predictions.ts` | Bucket and scoring |
+| `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
+| `scripts/loadtest-ws.mjs` | 50-client latency test |
+
+## Requirement to Implementation Reference
+See the traceability table in [plan.md §12](plan.md) and task IDs in [implementation_plan.md](implementation_plan.md).

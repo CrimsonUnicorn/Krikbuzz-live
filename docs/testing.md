@@ -1,0 +1,91 @@
+# Testing and Verification Strategy
+
+Commands for lint/typecheck/test/build/format:check, `db:migrate`, `dev:api`, `dev:web` exist and were run at the end of Phase 0. `test:contract` and `loadtest:ws` are still **planned**.
+
+## Tooling
+Vitest for unit/integration; `fastify.inject` for HTTP; `ws` clients for WebSocket tests; `scripts/loadtest-ws.mjs` for the 50-client test; `tests/contract` black-box suite driven by `BASE_URL`.
+
+## Mandatory Comprehensive Test Matrix (user-required)
+Each area below must have explicit tests before its phase can complete.
+| Area | Required cases | Task |
+|---|---|---|
+| Cricket scoring | Runs, wickets, overs `x.y`, run rate on fixtures; prefix recompute equals fold; maiden/over-end; wicket kinds incl. run-out on extras | 2.1 |
+| Illegal deliveries | Wide (+runs), no-ball (+bat runs, +byes/leg-byes), wide on 1st and last ball of an over, several extras in one over, over still ends after exactly 6 legal balls, `legalBallsInOver` vs `deliveryInOver` | 2.1, 2.4 |
+| WebSocket reconnection | since=0/mid/latest/> latest, reconnect during replay, repeated reconnects, long gap, no duplicates | 3.2, 3.4 |
+| Event ordering | Strict increasing `seq`; non-ball frames (chat/commentary/leaderboard) interleaved never reorder or break balls; ball arriving mid-replay | 3.2, 3.3, 5.5 |
+| Prediction locking | Predict before/at/after first delivery of the over (wide counts); parallel duplicate submissions; race between prediction and the locking ball; 409 codes | 4.2 |
+| Chat rate limiting | 5 pass, 6th = 429 in 10 s; window slide; per-user isolation; blocked messages count; Redis store across instances (G1) | 5.2, 5.5, 9.3 |
+| AI failure scenarios | LLM timeout/error/garbage JSON/hang: commentary falls back and ingestion latency unchanged; moderation falls back to rules; ask returns template or refusal, never invented numbers; ask rate limit | 5.4, 6.1, 6.3, 6.4, 10.1 |
+
+## Unit Testing
+- Scoreboard: wides, no-balls, byes, leg-byes, wickets, overs on legal balls, run rate, prefix recompute equivalence.
+- Bucket mapping (5/6, 10/11 boundaries) and scoring (10/3/0, adjacency).
+- Ball engine invariants; seeded determinism.
+- Rate limiter with fake time; moderation rules; Ask answer number verification.
+
+## Integration Testing
+Real Postgres test schema. Repos, seq allocation under concurrency, auth/role routes, predictions lock race, scorer idempotence, chat limit + moderation, WS replay/fan-out with fake LLM.
+
+## End-to-End Testing
+Full flow against a running stack: signup → open WS → receive balls → predict → over completes → leaderboard → chat → ask.
+
+## API Testing (Contract)
+Covers every line of problem.md "Required contract": health; signup/login shapes; matches; balls since; WS ball `type` and increasing `seq`; predictions; leaderboard; chat; ask; simulate 401/403/2xx. Runs on local and live.
+
+## Manual Testing
+Mobile viewport (360 px) and desktop; offline mode (P11); keyboard-only walk-through; screen reader spot check (VoiceOver/NVDA); slow network throttle.
+
+## Edge Cases
+- `since` = 0, = latest, > latest, negative or non-integer.
+- Reconnect mid-over, during replay, after long gap.
+- Wide/no-ball on the first delivery of an over (locks predictions) and on the last ball (over not yet complete); over finishing with extras.
+- Innings ends early (all out/target) → predictions voided.
+- Cycle rollover; restart of the API mid-over.
+- Duplicate signup email; case differences in email.
+- Chat exactly 5 then 6th in 10 s; window slide.
+
+## Error Scenarios
+LLM timeout/error (commentary fallback, moderation fallback, ask template/refusal); Postgres down (health/ready behaviour, 5xx without leaks); Redis down; malformed JSON; oversize payload; expired token.
+
+## Security Testing
+Role escalation via signup body; fan hitting simulate; JWT tampering/expiry; SQL injection strings; XSS strings in chat; prompt-injection in chat/ask; CORS origin checks; WS invalid origin/params; `npm audit`; no secrets in repo.
+
+## Regression Testing
+Full `npm test` and `npm run test:contract` at each phase end. Golden sets: moderation (abusive/benign), Ask (answerable/unanswerable/injection).
+
+## Build Verification, Linting, Type Checking
+`npm run lint`, `npm run typecheck`, `npm run build` (web and api) must pass with no new errors before a task is complete.
+
+## Performance Verification
+`npm run loadtest:ws -- --url <ws-base> --clients 50`: every ball to every client within 1000 ms (max, not average); report p50/p99; reconnect assertions: no gaps/dupes.
+
+## Requirement-to-Test Mapping
+| Req | Tests |
+|---|---|
+| C1 | `health.test.ts`, contract |
+| C2, M1 | `auth.test.ts`, `roles.test.ts`, `auth.security.test.ts` |
+| C3, M2 | `scoreboard.test.ts`, `balls.repo.test.ts`, `matches.test.ts` |
+| SIM | `engine.test.ts`, `runner.test.ts` |
+| C7 | `simulate.test.ts` |
+| C4, M3 | `ws.connect/replay/fanout.test.ts`, load test |
+| C5, M4 | `predictions.test.ts`, `scorer.test.ts`, `leaderboard.test.ts` |
+| C6 chat, M5 | `chat.test.ts`, `ratelimit.test.ts`, `moderation.test.ts`, `chat.e2e.test.ts` |
+| M6a | `commentary.test.ts` |
+| M6b | `stats.test.ts`, `ask.test.ts`, `ask.routes.test.ts` |
+| M7 | Manual + accessibility audit |
+| G1 | `redisBus.test.ts`, `leader.test.ts`, two-instance load test |
+| G2 | `summary.test.ts` |
+| B1 | Offline manual + Lighthouse |
+
+## Results Log
+- **2026-12-21, Phase 0:** lint, typecheck, build, format:check pass. `npm test`: apps/api 13 tests pass (health 2, config 7, migration runner/test-schema helper 4). DB tests require `docker compose up -d`. Manual: health endpoint, web placeholder page, `db:migrate` idempotency verified.
+
+## Definition of Done
+- [ ] Task requirements satisfied.
+- [ ] Acceptance criteria verified.
+- [ ] Relevant tests passed.
+- [ ] No new linting or type errors.
+- [ ] No unresolved blocking issues.
+- [ ] No unnecessary or unrelated changes.
+- [ ] Documentation updated.
+- [ ] Progress tracker updated.

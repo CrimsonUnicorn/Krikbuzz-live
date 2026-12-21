@@ -1,0 +1,297 @@
+# Architecture
+
+Everything here is **planned**; no source code exists yet. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+
+## Architecture Overview
+```mermaid
+flowchart LR
+  subgraph Client
+    W[Next.js web / PWA<br/>Vercel]
+  end
+  subgraph Backend["API host (Docker)"]
+    API[Fastify REST]
+    WS[ws hub /ws]
+    SIM[Simulator]
+    SCORE[Over scorer]
+    COM[Commentary worker]
+    BUS[(Event bus)]
+  end
+  PG[(Postgres)]
+  RD[(Redis - G1)]
+  LLM[Groq LLM]
+  W -- HTTPS --> API
+  W -- WSS --> WS
+  SIM --> PG
+  SIM --> BUS
+  BUS --> WS
+  BUS --> SCORE
+  BUS --> COM
+  API --> PG
+  SCORE --> PG
+  COM --> LLM
+  API --> LLM
+  BUS <-.-> RD
+```
+
+## Technology Stack and Responsibilities
+| Tech | Responsibility |
+|---|---|
+| Next.js + React (TS) | UI, client state, PWA shell |
+| Fastify | REST routes, validation (zod), auth |
+| `ws` | WebSocket hub at `/ws` |
+| PostgreSQL | System of record |
+| Redis | Cross-instance pub/sub and shared rate-limit store (G1) |
+| Groq | Commentary, intent routing, phrasing, moderation, summaries |
+| Vitest | Unit, integration, contract tests |
+
+## Proposed Directory Structure (planned)
+```text
+apps/
+  api/
+    src/
+      app.ts server.ts config.ts leader.ts
+      db/ (pool.ts migrate.ts)
+      events/ (bus.ts redisBus.ts)
+      plugins/ (auth.ts errors.ts cors.ts)
+      modules/
+        auth/ users/ matches/ balls/ simulator/ realtime/
+        predictions/ chat/ ratelimit/ moderation/ llm/
+        commentary/ ask/ summary/
+    migrations/  test/  Dockerfile
+  web/
+    src/app/ (auth, matches, matches/[id])
+    src/components/ src/lib/
+    public/ (manifest, icons)
+packages/shared/ src/ (types.ts scoreboard.ts predictions.ts) test/
+scripts/ (loadtest-ws.mjs)
+tests/contract/
+docs/
+docker-compose.yml  docker-compose.scale.yml  .env.example
+```
+
+## Frontend Architecture
+- Next.js App Router; match page is a client component (socket data is client-only).
+- Mobile-first CSS, single column; panels (Scoreboard, Feed, Predictions, Leaderboard, Chat, Ask) become tabs on small screens and a grid on desktop.
+- `useMatchFeed(matchId)`: loads `GET balls?since=0` (or cached lastSeq), opens `WS /ws?matchId&since=lastSeq`, reducer keyed by seq (dedupe, ordered), exponential backoff reconnect using latest seq.
+- Every list/panel has loading, empty and error states. Chat and Ask render plain text only.
+
+## Backend Architecture
+Layered per module: `routes` (HTTP + zod) → `service` (rules) → `repo` (SQL). `buildApp()` assembles plugins and modules and takes injectable dependencies (db, bus, llm, clock) so tests can substitute fakes.
+
+Background workers (leader only when G1 is on): simulator, over scorer, commentary worker, summary worker.
+
+## Database Schema (planned)
+```mermaid
+erDiagram
+  users ||--o{ predictions : makes
+  users ||--o{ chat_messages : writes
+  matches ||--o{ balls : has
+  matches ||--|| match_state : has
+  matches ||--o{ predictions : has
+  matches ||--o{ chat_messages : has
+  balls ||--o| ball_commentary : has
+  matches ||--o{ innings_summaries : has
+  teams ||--o{ players : has
+  users { uuid id PK
+    text email UK
+    text name
+    text password_hash
+    text role }
+  matches { text id PK
+    text title
+    text status
+    int home_team_id
+    int away_team_id }
+  balls { text match_id PK
+    int seq PK
+    int cycle
+    int innings
+    int over
+    int delivery_in_over
+    int legal_balls_in_over
+    bool is_legal
+    int batter_id
+    int bowler_id
+    int runs_bat
+    text extras_type
+    int extras_runs
+    text wicket_kind
+    int player_out_id
+    timestamptz created_at }
+  predictions { uuid id PK
+    uuid user_id FK
+    text match_id FK
+    int cycle
+    int innings
+    int over
+    text bucket
+    int points
+    timestamptz scored_at }
+  chat_messages { uuid id PK
+    text match_id
+    uuid user_id
+    text text
+    timestamptz created_at }
+  ball_commentary { text match_id
+    int seq
+    text text
+    text source }
+  match_state { text match_id PK
+    int last_seq
+    json sim_state }
+  innings_summaries { text match_id
+    int cycle
+    int innings
+    json highlights }
+```
+Key constraints: `balls` PK (match_id, seq); `predictions` UNIQUE (user_id, match_id, cycle, innings, over); `users.email` unique (case-insensitive); `users.role` in (`fan`,`admin`). Teams and players are fictional.
+
+## API Contracts
+All under `/api`, JSON. `✱` = contract line from problem.md; others are additions.
+
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/api/health` ✱ | none | – | `{status:"ok"}` |
+| POST `/api/auth/signup` ✱ | none | `{email,password,name}` | `{token,user}` (role always fan) |
+| POST `/api/auth/login` ✱ | none | `{email,password}` | `{token,user}` |
+| GET `/api/me` | bearer | – | `{user}` |
+| GET `/api/matches` ✱ | none | – | `{matches:[{id,title,status,scoreboard}]}` |
+| GET `/api/matches/:id` | none | – | `{match,scoreboard,...}` |
+| GET `/api/matches/:id/balls?since=` ✱ | none | `since` int ≥ 0 | `{balls:[ball...]}` ordered, all seq>since |
+| POST `/api/matches/:id/predictions` ✱ | bearer | `{innings,over,bucket}` | 201 `{prediction}`; **409** duplicate or over already started; 400/422 invalid body or ineligible over; 401/403 auth |
+| GET `/api/matches/:id/predictions/me` | bearer | – | `{predictions}` |
+| GET `/api/matches/:id/leaderboard` ✱ | none | – | `{leaderboard:[{rank,userId,name,points,...}]}` |
+| POST `/api/matches/:id/chat` ✱ | bearer | `{text}` | 201 `{message}`; 429 limit; 422 blocked |
+| GET `/api/matches/:id/chat?limit=` | none | – | `{messages}` |
+| POST `/api/matches/:id/ask` ✱ | bearer (required, ADR-019) | `{question}` | `{answer}`; 429 when rate limited |
+| POST `/api/matches/:id/simulate` ✱ | admin | `{action?}` | `{ok,...}` |
+| GET `/api/matches/:id/summaries` | none | – | `{summaries}` (G2) |
+
+Ball payload: `{type:"ball", seq, matchId, cycle, innings, over, deliveryInOver, legalBallsInOver, isLegal, batter, bowler, runsBat, extrasType, extrasRuns, totalRuns, wicket, createdAt}`; `over` is 1-based (ADR-016). `deliveryInOver` counts every delivery in the over; `legalBallsInOver` is legal balls completed after this delivery (0–6) and is not incremented by wides/no-balls. Display: scoreboard overs `<completed>.<legal>` (e.g. `12.3`).
+
+Error shape: `{error:{code,message}}`.
+
+### WebSocket protocol
+`GET /ws?matchId=<id>&since=<seq>` (public, one shared connection per match, ADR-015). Server → client JSON text frames; every frame has a `type`:
+
+| `type` | Payload | Ordering/replay |
+|---|---|---|
+| `ball` | full ball payload above, `seq` integer | **Strictly increasing `seq`; replayed on reconnect** |
+| `commentary` | `{type, matchId, seq, text, source:"llm"\|"template"}` (`seq` = the ball it describes) | not replayed; backfilled via balls API |
+| `chat` | `{type, id, matchId, user:{id,name}, text, createdAt}` | not replayed; history via `GET chat` |
+| `leaderboard` | `{type, matchId, top:[{rank,userId,name,points}]}` | not replayed; `GET leaderboard` |
+| `summary` | `{type, matchId, cycle, innings, highlights:[3 strings]}` (G2) | via `GET summaries` |
+
+Rules: only `ball` frames participate in the strict sequence. On connect the server sends every ball with `seq > since` in order, then live balls; non-ball frames never affect ball ordering. Clients are read-only on the socket and post via REST.
+
+## Authentication and Authorization
+Signup creates `fan`. Login/signup issue a JWT (sub, role, exp). `authenticate` hook verifies the Bearer token; `requireRole('admin')` guards simulate. Admin comes only from env seed. Role is enforced server-side on every protected route.
+
+## State Management
+- Server: Postgres is the only source of truth; in-memory caches are rebuildable.
+- Client: reducer keyed by seq; scoreboard derived using shared `computeScoreboard`; auth in a context with localStorage persistence; offline cache (P11) for last state.
+
+## Data Flow
+### Ball lifecycle
+```mermaid
+sequenceDiagram
+  participant S as Simulator (leader)
+  participant DB as Postgres
+  participant B as Event bus
+  participant H as WS hub(s)
+  participant C as Clients
+  participant K as Scorer
+  participant M as Commentary worker
+  S->>DB: tx: allocate seq, insert ball, update cursor
+  S->>B: publish ball (after commit)
+  B->>H: ball
+  H->>C: {type:ball, seq}
+  B->>K: ball (score completed over)
+  B->>M: ball (async)
+  M->>DB: store commentary
+  M->>B: commentary event
+  B->>H: commentary
+  K->>B: leaderboard event
+```
+### Replay on connect/reconnect
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant H as Hub
+  participant DB as Postgres
+  C->>H: connect since=N
+  H->>H: register client in buffering mode
+  H->>DB: SELECT balls WHERE seq>N ORDER BY seq
+  H->>C: replayed balls (in order)
+  H->>C: buffered live balls where seq>lastSent
+  H->>H: switch to live mode
+```
+
+### Prediction flow
+```mermaid
+flowchart TD
+  A[POST predictions] --> B{Token valid?}
+  B -- no --> X1[401]
+  B -- yes --> C{Target over eligible<br/>and not started?}
+  C -- started --> X2[409]
+  C -- ineligible --> X4[400/422]
+  C -- yes --> D{Already predicted?}
+  D -- yes --> X3[409]
+  D -- no --> E[Atomic tx: FOR SHARE match_state, re-check latest ball, insert, UNIQUE constraint]
+  F[Over completes] --> G[Score: exact 10, adjacent 3, else 0, once]
+  G --> H[Broadcast leaderboard]
+```
+
+## Component and Service Responsibilities
+| Component | Responsibility |
+|---|---|
+| Simulator engine | Pure next-ball generation and innings/cycle rules |
+| Simulator runner | Timer, persistence, event publish |
+| Ball repo | Atomic seq allocation, `listSince` |
+| Hub | Registry, replay-then-live, heartbeat, backpressure |
+| Scorer | Idempotent per-over prediction scoring |
+| Limiter | Sliding-window limits via store interface |
+| Moderation | Rules + LLM verdict |
+| Commentary worker | Async per-ball line with fallback |
+| Ask | Intent routing, stats queries, verified answer |
+| LLM gateway | Provider client, timeouts, retries |
+
+### Extras and scoring rules (cricket)
+- Wide and no-ball: add 1 penalty run (plus any runs run), not a legal ball. Byes/leg-byes: legal ball, runs are extras not credited to the batter. Runs conceded by bowler exclude byes/leg-byes. Over ends after 6 legal balls. Run rate = total runs ÷ (legal balls ÷ 6).
+
+## Error Handling
+Central Fastify error handler returns `{error:{code,message}}`. Validation → 400, auth → 401/403, conflict → 409, moderation → 422, rate limit → 429 with `Retry-After`. LLM errors are caught and degrade to fallbacks; never surfaced as 5xx for commentary or moderation. WS: close codes for invalid params. Client shows retry UI.
+
+## Security Considerations
+Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-list; security headers; secrets only via env; WS payload/origin limits; text-only rendering; LLM inputs treated as untrusted data (prompt-injection resistant prompts, strict JSON outputs, closed intent enum); login rate limit; `npm audit`.
+
+## Environment Configuration (planned `.env.example`)
+| Variable | Purpose |
+|---|---|
+| `PORT` | API port (default 4000) |
+| `DATABASE_URL` | Postgres connection |
+| `REDIS_URL` | Optional; enables Redis bus |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | Token signing |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded admin |
+| `CORS_ORIGINS` | Allowed web origins |
+| `GROQ_API_KEY`, `GROQ_MODEL` | LLM |
+| `SIM_BALL_INTERVAL_MS` | Default 3000 (max 3000 enforced) |
+| `CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_MS` | Defaults 5 and 10000 |
+| `ASK_RATE_LIMIT_MAX`, `ASK_RATE_LIMIT_WINDOW_MS` | Defaults 10 and 60000 (assumption A11) |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL` | Web client |
+
+## Deployment Architecture
+```mermaid
+flowchart LR
+  U[Fans' phones] --> V[Vercel: Next.js]
+  U -- REST/WSS --> LB[Host load balancer]
+  LB --> A1[API instance 1]
+  LB --> A2[API instance 2 - G1]
+  A1 & A2 --> PG[(Managed Postgres)]
+  A1 & A2 --> RD[(Managed Redis)]
+  A1 & A2 --> G[Groq]
+```
+Target host: **Render** (API container, Postgres, Redis; always-on instance, persistent WebSockets). Portability rules (ADR-020): Docker-based, env-var configuration only, no provider-specific code. Migrations on release; health check `/api/health`.
+
+## Coding and Naming Conventions
+TypeScript strict; files `camelCase.ts` for modules, `PascalCase.tsx` for components; DB `snake_case`, JSON `camelCase`; one module per domain with routes/service/repo; no default exports in API; conventional commits (`feat`, `fix`, `test`, `docs`, `chore`, `perf`); tests live beside module in `test/` named `*.test.ts`.

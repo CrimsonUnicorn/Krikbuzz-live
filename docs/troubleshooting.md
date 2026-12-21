@@ -1,0 +1,77 @@
+# Troubleshooting Knowledge Base
+
+No code exists yet, so **no issue has been encountered or resolved**. Entries below are **Potential** issues (anticipated, unverified). Do not treat listed mitigations as proven until Status becomes Resolved.
+
+## Template
+- Issue ID / Symptoms / Root cause / Affected files / References / Attempted solutions / Successful resolution / Verification / Prevention / Status
+
+---
+
+## Resolved issues (encountered during implementation)
+
+### TS-001: `tsc` error TS5097 / Vite config warning for `vitest.config.ts` importing the shared base config
+- **Symptoms:** `An import path can only end with a '.ts' extension...` (tsc/`next build`) or a Vite warning that the config imports `../../vitest.config.base` without an extension.
+- **Root cause:** Vitest's native config loader needs the explicit `.ts` extension, while tsc rejects it unless the file is excluded from type checking.
+- **Affected files:** `apps/*/vitest.config.ts`, `apps/api/tsconfig.json`, `apps/web/tsconfig.json`
+- **Resolution:** Import `../../vitest.config.base.ts` and exclude `vitest.config.ts` from the app tsconfig `include`.
+- **Verification:** `npm test` and `npm run typecheck`/`npm run build` run without errors or warnings (2026-12-21).
+- **Status:** Resolved
+
+### TS-002: `ESM syntax in a file loaded as CommonJS` warning in `apps/web`
+- **Resolution:** Set `"type": "module"` in `apps/web/package.json` and the root `package.json`. **Status:** Resolved
+
+### Note for agents: `pkill -f <pattern>` in the agent shell can match and kill its own command (exit 143). Stop dev servers by PID or use `timeout`.
+
+## Potential issues (anticipated, unverified)
+
+## TS-P01: Missed or duplicated balls around reconnect (Potential)
+- **Symptoms:** Client shows a gap or repeated ball after reconnect.
+- **Root cause (hypothesis):** Live ball arrives between replay query and switch to live mode.
+- **Affected files (planned):** `apps/api/src/modules/realtime/replay.ts`, `apps/web/src/lib/useMatchFeed.ts`
+- **References:** architecture.md — Replay on connect; ADR-013
+- **Attempted / Resolution:** None yet.
+- **Verification (planned):** `ws.replay.test.ts` injecting a ball mid-replay.
+- **Prevention:** Buffering mode first; `lastSent` filter; dedupe by seq on client.
+- **Status:** Potential
+
+## TS-P02: Simulator timer drift or stall (Potential)
+- **Symptoms:** Interval between balls exceeds 3 s.
+- **Root cause (hypothesis):** `setInterval` drift, slow DB writes, event-loop blocking.
+- **Affected files:** `apps/api/src/modules/simulator/runner.ts`
+- **Prevention:** Schedule next tick from target time; default interval below 3000 (e.g. 2800) to leave headroom; log gaps.
+- **Status:** Potential
+
+## TS-P03: Host sleeps or drops idle WebSockets (Potential) — target host is Render
+- **Symptoms:** Demo stops when nobody visits; sockets close after ~60 s idle.
+- **Root cause:** Free-tier sleeping; proxy idle timeouts.
+- **Prevention:** Always-on Render instance (free tiers may sleep; verify in Render docs); ping/pong every ~25 s; check Render's WebSocket/idle-timeout docs; keep app portable (ADR-020).
+- **Status:** Potential
+
+## TS-P04: CORS or mixed-content failures on Vercel (Potential)
+- **Symptoms:** Browser blocks API calls or `ws://` from an https page.
+- **Prevention:** `CORS_ORIGINS` includes the Vercel origin; use `https`/`wss` URLs.
+- **Status:** Potential
+
+## TS-P05: Advisory lock lost with pooled connections (Potential)
+- **Symptoms:** Two instances both run the simulator.
+- **Root cause:** Lock taken on a pooled connection that is returned/reset.
+- **Prevention:** Hold a dedicated client for the lock; idempotent jobs.
+- **Status:** Potential
+
+## TS-P06: Groq rate limit (HTTP 429) or model deprecated (Potential)
+- **Symptoms:** Commentary falls back to templates; moderation relies on rules only.
+- **Prevention:** Fallbacks, bounded queue, configurable `GROQ_MODEL`; verify limits in official docs.
+- **Status:** Potential
+
+## TS-P07: Next.js cannot import `packages/shared` (Potential)
+- **Symptoms:** Build error on TypeScript source from workspace package.
+- **Prevention:** Configure `transpilePackages` or build the package; see ADR-001 fallback.
+- **Status:** Potential
+
+## TS-P08: `citext` extension unavailable on managed Postgres (Potential)
+- **Prevention:** Use `lower(email)` unique index instead.
+- **Status:** Potential
+
+## TS-P09: Clock skew skews latency measurements (Potential)
+- **Prevention:** Measure cross-client receipt spread and server-timestamp deltas; run client on same host for baseline.
+- **Status:** Potential

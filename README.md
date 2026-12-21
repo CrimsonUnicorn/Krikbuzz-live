@@ -1,1 +1,66 @@
-# Krikbuzz-live
+# Krikbuzz Live
+
+A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
+
+> **Status: Phase 0 (skeleton) complete.** The API serves `GET /api/health` and the web app is a placeholder page; no match features exist yet. See [docs/progress.md](docs/progress.md).
+
+## Objectives
+- Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
+- Sequenced ball storage and a scoreboard correct to the ball.
+- Over predictions, live leaderboard, rate-limited and AI-moderated chat, grounded AI commentary and Q&A.
+- Good-to-have: Redis scale-out (G1), AI innings summary (G2). Bonus: offline PWA scorecard.
+
+## Technology Stack (planned)
+TypeScript, Next.js (Vercel), Node.js + Fastify, `ws`, PostgreSQL, Redis (G1), Groq LLM, Vitest, Docker.
+
+## Prerequisites
+Node.js >= 20 (developed on 24), npm, Docker with Compose (for Postgres and Redis). A Groq API key is needed only from the AI phases onward.
+
+## Installation (tested)
+```bash
+npm install
+cp .env.example .env     # defaults work with docker-compose; JWT_SECRET must be >= 32 chars
+docker compose up -d     # Postgres 16 + Redis 7
+npm run db:migrate
+```
+
+## Environment Configuration
+Every variable is documented in `.env.example` (validated by `apps/api/src/config.ts`). The API refuses to start without `DATABASE_URL` and a `JWT_SECRET` of at least 32 characters. Never commit `.env`.
+
+## Development Commands (tested)
+```bash
+npm run dev:api     # http://localhost:4000/api/health
+npm run dev:web     # http://localhost:3000
+npm run db:migrate
+npm run format      # prettier (markdown/docs are excluded)
+```
+
+## Testing (tested)
+```bash
+npm run lint
+npm run typecheck
+npm test                 # API DB tests need `docker compose up -d`
+npm test -w apps/api
+npm run build
+```
+Planned, **not yet available**: `npm run test:contract`, `npm run loadtest:ws`.
+
+## Build and Deployment (planned)
+Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
+
+## Tested Commands
+All commands in the Installation, Development and Testing sections above were run successfully at the end of Phase 0 (2026-12-21). Build/deploy tooling (Dockerfile, Vercel, Render) is not yet created or tested.
+
+## Documentation Index
+| Doc | Purpose |
+|---|---|
+| [problem.md](problem.md) | Requirements (source of truth) |
+| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | AI agent workflow |
+| [docs/plan.md](docs/plan.md) | Scope, risks, traceability |
+| [docs/implementation_plan.md](docs/implementation_plan.md) | Phases and tasks |
+| [docs/architecture.md](docs/architecture.md) | Design, API, schema |
+| [docs/progress.md](docs/progress.md) | Progress tracker |
+| [docs/references.md](docs/references.md) | References index |
+| [docs/decisions.md](docs/decisions.md) | ADRs |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Known issues |
+| [docs/testing.md](docs/testing.md) | Test strategy |
