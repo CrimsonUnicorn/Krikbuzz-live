@@ -7,7 +7,7 @@ Resume point for any AI coding agent. Update after every task. Never mark a task
 - **Current phase:** P0 complete (next: P1)
 - **Current task:** None (next: 1.1 Users migration and repository)
 - **Blockers:** None. Q-01..Q-05 resolved (ADR-016..ADR-020). Residual: Q-06 Render plan/cost for always-on (before 13.2); Q-07 ask-auth only if evidence tests call it anonymously.
-- **Last Git commit:** f686606 "Initial commit" (docs and problem.md are uncommitted; do not commit unless asked).
+- **Last Git commit:** 49950a3 "chore: bootstrap monorepo, tooling and local infrastructure" (Phase 0).
 - **Next recommended action:** User reviews the Phase 0 summary and approves Phase 1; then start task 1.1.
 
 ## Last Session Summary
