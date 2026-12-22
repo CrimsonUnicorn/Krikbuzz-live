@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailSchema, passwordSchema } from "./modules/auth/schemas";
 
 const optionalString = z
   .string()
@@ -37,6 +38,17 @@ const schema = z
         code: "custom",
         path: ["GROQ_MODEL"],
         message: "GROQ_MODEL is required when GROQ_API_KEY is set",
+      });
+    }
+    // Same rules as signup/login, otherwise the seeded admin could never log in.
+    if (env.ADMIN_EMAIL && !emailSchema.safeParse(env.ADMIN_EMAIL).success) {
+      ctx.addIssue({ code: "custom", path: ["ADMIN_EMAIL"], message: "Invalid email address" });
+    }
+    if (env.ADMIN_PASSWORD && !passwordSchema.safeParse(env.ADMIN_PASSWORD).success) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ADMIN_PASSWORD"],
+        message: "ADMIN_PASSWORD must be at least 8 characters and at most 72 bytes",
       });
     }
     if (Boolean(env.ADMIN_EMAIL) !== Boolean(env.ADMIN_PASSWORD)) {

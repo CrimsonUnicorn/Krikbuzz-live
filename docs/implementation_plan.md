@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Nothing is implemented yet; every task is **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 and P1 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. Verification commands are **planned** (they will exist once Phase 0 is done). Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -12,8 +12,8 @@ Planned root scripts (created in 0.1/0.2/0.4/0.5): `lint`, `typecheck`, `test`, 
 
 | Phase | Name | Requirements | Status |
 |---|---|---|---|
-| P0 | Project Skeleton and Environment Setup | Foundation, C1 | Completed (awaiting approval) |
-| P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Pending |
+| P0 | Project Skeleton and Environment Setup | Foundation, C1 | Completed |
+| P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Completed (awaiting approval) |
 | P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Pending |
 | P3 | Realtime WebSocket Hub (M3) | M3, C4 | Pending |
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Pending |
@@ -32,7 +32,7 @@ Planned root scripts (created in 0.1/0.2/0.4/0.5): `lint`, `typecheck`, `test`, 
 ## Phase P0: Project Skeleton and Environment Setup
 
 **Phase ID:** P0
-**Status:** Completed (awaiting user approval to proceed)
+**Status:** Completed
 **Dependencies/prerequisites:** None (user approval of the plan)
 
 ### Objective
@@ -76,7 +76,7 @@ Create the monorepo skeleton, tooling, local infrastructure and a runnable healt
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
 - [x] Phase summary delivered
-- [ ] User approval received
+- [x] User approval received
 
 **Suggested phase commit:** `chore: bootstrap monorepo, tooling and local infrastructure`
 
@@ -371,7 +371,7 @@ feat(api): add Postgres pool and migration runner
 ## Phase P1: Authentication and Roles (M1)
 
 **Phase ID:** P1
-**Status:** Pending
+**Status:** Completed (awaiting user approval to proceed)
 **Dependencies/prerequisites:** P0 complete
 
 ### Objective
@@ -395,27 +395,27 @@ Secure signup/login with bearer tokens and server-enforced fan/admin roles.
 - `npm test -w apps/api -- auth`
 
 ### Phase Acceptance Criteria
-- [ ] Signup/login return {token,user}
-- [ ] Protected route without token gives 401
-- [ ] Fan on admin route gives 403
-- [ ] Passwords hashed, never returned
+- [x] Signup/login return {token,user}
+- [x] Protected route without token gives 401
+- [x] Fan on admin route gives 403
+- [x] Passwords hashed, never returned
 
 ### Potential Blockers
 - Choice of token strategy affecting WS auth
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [ ] Phase summary delivered and user approval received (summary delivered; approval pending)
 
 **Suggested phase commit:** `feat(api): add authentication and role enforcement`
 
 ### Task 1.1: Users migration and repository
 
-Status: Pending
+Status: Completed
 Dependencies: 0.5
 Requirement Reference: problem.md — M1
 
@@ -423,14 +423,14 @@ Requirement Reference: problem.md — M1
 Persist users with unique email and role.
 
 #### Checklist
-- [ ] Migration for users (id uuid, email unique case-insensitive, name, password_hash, role check fan|admin, created_at)
-- [ ] User repository: create, findByEmail, findById
-- [ ] Repository tests
+- [x] Migration for users (id uuid, email unique case-insensitive, name, password_hash, role check fan|admin, created_at)
+- [x] User repository: create, findByEmail, findById
+- [x] Repository tests
 
 #### Files to Create or Modify
-- apps/api/migrations/001_users.sql (planned)
-- apps/api/src/modules/users/repo.ts (planned)
-- apps/api/test/users.repo.test.ts (planned)
+- apps/api/migrations/001_users.sql
+- apps/api/src/modules/users/repo.ts
+- apps/api/test/users.repo.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M1
@@ -445,26 +445,30 @@ Normalise email to lower case. Role defaults to fan at the DB level.
 `npm run db:migrate; npm test -w apps/api -- users`
 
 #### Acceptance Criteria
-- [ ] Duplicate email rejected by constraint
-- [ ] Role constraint enforced
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Duplicate email rejected by constraint
+- [x] Role constraint enforced
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - citext extension availability on managed Postgres
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add users table and repository
 
+#### Completion Notes
+- Verified 2026-12-22: `npm run db:migrate` applied `001_users.sql`, second run was a no-op; `npm test -w apps/api -- users` 4 tests pass.
+- Emails are unique via a `lower(email)` index, not `citext` (TS-P08).
+
 ### Task 1.2: Signup and login endpoints
 
-Status: Pending
+Status: Completed
 Dependencies: 1.1
 Requirement Reference: problem.md — M1; Required contract (auth)
 
@@ -472,16 +476,16 @@ Requirement Reference: problem.md — M1; Required contract (auth)
 Implement POST /api/auth/signup and /api/auth/login returning {token,user}.
 
 #### Checklist
-- [ ] Zod validation (email, password min length, name)
-- [ ] Hash with bcryptjs
-- [ ] Issue signed JWT with sub and role, with expiry
-- [ ] Duplicate email gives 409; bad credentials give a generic 401
-- [ ] Never return password_hash
+- [x] Zod validation (email, password min length, name)
+- [x] Hash with bcryptjs
+- [x] Issue signed JWT with sub and role, with expiry
+- [x] Duplicate email gives 409; bad credentials give a generic 401
+- [x] Never return password_hash
 
 #### Files to Create or Modify
-- apps/api/src/modules/auth/routes.ts (planned)
-- apps/api/src/modules/auth/service.ts (planned)
-- apps/api/test/auth.test.ts (planned)
+- apps/api/src/modules/auth/routes.ts
+- apps/api/src/modules/auth/service.ts
+- apps/api/test/auth.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M1; Required contract (auth)
@@ -497,27 +501,31 @@ Signup always creates role fan; any role field in the body is ignored. Use const
 `npm test -w apps/api -- auth`
 
 #### Acceptance Criteria
-- [ ] Response shape is {token,user:{id,email,name,role}}
-- [ ] Invalid body gives 400
-- [ ] Role escalation via signup body fails
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Response shape is {token,user:{id,email,name,role}}
+- [x] Invalid body gives 400
+- [x] Role escalation via signup body fails
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Bcrypt cost vs. latency on small hosts
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add signup and login
 
+#### Completion Notes
+- Verified 2026-12-22: `auth.test.ts` passes; live signup returned 201 `{token,user}`.
+- Deviations: schemas live in `modules/auth/schemas.ts`; `buildApp()` now takes `{config, db, now?}`. Signup returns 201, login 200. See ADR-022.
+
 ### Task 1.3: Auth guard, role guard, /api/me and admin seeding
 
-Status: Pending
+Status: Completed
 Dependencies: 1.2
 Requirement Reference: problem.md — M1; simulate admin only
 
@@ -525,16 +533,16 @@ Requirement Reference: problem.md — M1; simulate admin only
 Verify bearer tokens, enforce roles server-side, and seed an admin from env.
 
 #### Checklist
-- [ ] authenticate preHandler (Authorization: Bearer)
-- [ ] requireRole('admin') guard
-- [ ] GET /api/me
-- [ ] Idempotent admin seed from ADMIN_EMAIL/ADMIN_PASSWORD at startup
-- [ ] Tests for 401/403 paths
+- [x] authenticate preHandler (Authorization: Bearer)
+- [x] requireRole('admin') guard
+- [x] GET /api/me
+- [x] Idempotent admin seed from ADMIN_EMAIL/ADMIN_PASSWORD at startup
+- [x] Tests for 401/403 paths
 
 #### Files to Create or Modify
-- apps/api/src/plugins/auth.ts (planned)
-- apps/api/src/modules/auth/seed.ts (planned)
-- apps/api/test/roles.test.ts (planned)
+- apps/api/src/plugins/auth.ts
+- apps/api/src/modules/auth/seed.ts
+- apps/api/test/roles.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M1; simulate admin only
@@ -549,27 +557,31 @@ Re-read role from DB (or short-lived token) so demotion is respected. Skip seedi
 `npm test -w apps/api -- roles`
 
 #### Acceptance Criteria
-- [ ] Missing/invalid/expired token gives 401
-- [ ] Fan on admin-only test route gives 403
-- [ ] Seed is idempotent
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Missing/invalid/expired token gives 401
+- [x] Fan on admin-only test route gives 403
+- [x] Seed is idempotent
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Token revocation not supported (documented limitation)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add auth and role guards with admin seed
 
+#### Completion Notes
+- Verified 2026-12-22: `roles.test.ts` passes; live server seeded an admin and `/api/me` returned role `admin`, 401 without a token.
+- Deviations: `/api/me` is in `modules/users/routes.ts`. The seed never changes an existing account (ADR-022). Admin-only route is test-only until 2.7.
+
 ### Task 1.4: Auth hardening and error format
 
-Status: Pending
+Status: Completed
 Dependencies: 1.3
 Requirement Reference: problem.md — Auth and roles 10 pts
 
@@ -577,15 +589,15 @@ Requirement Reference: problem.md — Auth and roles 10 pts
 Standardise error responses and harden auth against common attacks.
 
 #### Checklist
-- [ ] Uniform error shape {error:{code,message}}
-- [ ] Rate limit login attempts per IP/email
-- [ ] Security headers and CORS allow-list for the web origin
-- [ ] Tests for enumeration resistance
+- [x] Uniform error shape {error:{code,message}}
+- [x] Rate limit login attempts per IP/email
+- [x] Security headers and CORS allow-list for the web origin
+- [x] Tests for enumeration resistance
 
 #### Files to Create or Modify
-- apps/api/src/plugins/errors.ts (planned)
-- apps/api/src/plugins/cors.ts (planned)
-- apps/api/test/auth.security.test.ts (planned)
+- apps/api/src/plugins/errors.ts
+- apps/api/src/plugins/cors.ts
+- apps/api/test/auth.security.test.ts
 
 #### Reference Files
 - problem.md — problem.md — Auth and roles 10 pts
@@ -600,25 +612,28 @@ Do not leak whether an email exists. Keep CORS origins in config.
 `npm test -w apps/api`
 
 #### Acceptance Criteria
-- [ ] Login failure messages identical for unknown email and wrong password
-- [ ] CORS only allows configured origins
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Login failure messages identical for unknown email and wrong password
+- [x] CORS only allows configured origins
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Login rate limit state must move to Redis in 9.3
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): harden auth and unify error format
 
----
+#### Completion Notes
+- Verified 2026-12-22: `auth.security.test.ts` passes; full lint, typecheck, format:check, test (40) and build pass.
+- Deviations: security headers are set by hand in `plugins/cors.ts`; the login limiter is in `modules/auth/loginLimiter.ts`, in memory per instance (moves to Redis in 9.3). No limit on signup or per IP alone (review in 12.3).
 
+---
 ## Phase P2: Match Domain, Ball Model, Scoreboard and Simulator (M2)
 
 **Phase ID:** P2
@@ -3333,6 +3348,8 @@ Containerise the API for a WebSocket-capable host.
 - [ ] Run migrations on start or release step
 - [ ] Health check and graceful shutdown
 - [ ] Production env documentation
+- [ ] Configure Fastify `trustProxy` for the host's proxy so the login limiter sees real client IPs (TS-P10)
+- [ ] Reject the placeholder `JWT_SECRET` from `.env.example` in production
 
 #### Files to Create or Modify
 - apps/api/Dockerfile (planned)

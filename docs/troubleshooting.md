@@ -1,6 +1,6 @@
 # Troubleshooting Knowledge Base
 
-No code exists yet, so **no issue has been encountered or resolved**. Entries below are **Potential** issues (anticipated, unverified). Do not treat listed mitigations as proven until Status becomes Resolved.
+Entries under Resolved were encountered during implementation. The rest are **Potential** issues (anticipated, unverified). Do not treat listed mitigations as proven until Status becomes Resolved.
 
 ## Template
 - Issue ID / Symptoms / Root cause / Affected files / References / Attempted solutions / Successful resolution / Verification / Prevention / Status
@@ -22,7 +22,19 @@ No code exists yet, so **no issue has been encountered or resolved**. Entries be
 
 ### Note for agents: `pkill -f <pattern>` in the agent shell can match and kill its own command (exit 143). Stop dev servers by PID or use `timeout`.
 
+### TS-003: `npm` command hangs with no output in the Codespace terminal
+- **Symptoms:** `npm test ...` printed nothing for over 2 minutes (normally seconds).
+- **Root cause (likely):** VS Code debugger auto-attach, injected through `NODE_OPTIONS`; the stuck process was `npm` with that bootloader. Intermittent.
+- **Resolution:** Run as `NODE_OPTIONS= npm test`, or turn off Auto Attach in VS Code.
+- **Verification:** Same commands finished normally with `NODE_OPTIONS` empty (2026-12-22).
+- **Status:** Resolved (workaround)
+
 ## Potential issues (anticipated, unverified)
+
+## TS-P10: Login limiter sees the proxy's IP when deployed (Potential)
+- **Root cause (hypothesis):** Behind a host proxy without `trustProxy`, all clients share one IP, so anyone could lock a victim's email out.
+- **Prevention:** Configure `trustProxy` in task 13.1.
+- **Status:** Potential
 
 ## TS-P01: Missed or duplicated balls around reconnect (Potential)
 - **Symptoms:** Client shows a gap or repeated ball after reconnect.

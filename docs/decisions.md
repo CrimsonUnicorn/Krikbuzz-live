@@ -152,3 +152,9 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - **Status:** Accepted (user, 2026-12-21)
 - **Selected:** Mandatory requirements (C1–C7, SIM, M1–M7) are completed and verified before G1, G2 or bonus work. AI features (commentary, summaries) are strictly off the ingestion/broadcast path (see ADR-011), and AI answers use only verified stored data (ADR-012).
 - **Consequences:** P9–P11 depend on P0–P8 being complete. If conflict arises between a user answer and `problem.md`, stop and ask the user.
+
+## ADR-022: Authentication policy
+- **Status:** Accepted (user for password length, login limit, token lifetime and dependencies; assumption for the rest), 2026-12-22
+- **Selected:** Passwords 8 characters minimum, 72 bytes maximum (bcrypt limit), cost 10. Names 1-50 characters. Emails trimmed and lower-cased. 10 failed logins per IP+email in 15 minutes gives 429; successful logins do not count. Tokens last 7 days (`JWT_EXPIRES_IN`). Role is re-read from the database on every authenticated request. Packages: `bcryptjs`, `@fastify/jwt`, `@fastify/cors`; security headers set by hand. The admin seed only creates a new account: it never promotes an existing fan (that would give admin to whoever registered the address first; a warning is logged) and never resets an existing admin's password.
+- **Trade-offs:** No token revocation short of deleting the user. Limiter state is per instance and lost on restart. Changing `ADMIN_PASSWORD` does not update an existing admin. Signup returns 409 for a registered email, so signup can reveal that an address exists (login does not).
+- **Reconsider if:** hidden tests need shorter passwords or other status codes, or abuse requires per-IP or signup limits.

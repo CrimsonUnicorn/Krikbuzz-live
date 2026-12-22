@@ -49,4 +49,11 @@ describe("loadConfig", () => {
   it("requires admin email and password together", () => {
     expect(() => loadConfig({ ...valid, ADMIN_EMAIL: "a@b.co" })).toThrow(/ADMIN_/);
   });
+
+  it("rejects admin credentials that could not be used to log in", () => {
+    const admin = { ...valid, ADMIN_EMAIL: "a@b.co", ADMIN_PASSWORD: "long-enough" };
+    expect(loadConfig(admin).adminEmail).toBe("a@b.co");
+    expect(() => loadConfig({ ...admin, ADMIN_EMAIL: "admin" })).toThrow(/ADMIN_EMAIL/);
+    expect(() => loadConfig({ ...admin, ADMIN_PASSWORD: "short" })).toThrow(/ADMIN_PASSWORD/);
+  });
 });

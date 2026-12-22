@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app";
+import { createPool } from "../src/db/pool";
+import { testConfig } from "./helpers/app";
 
 describe("GET /api/health", () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    app = buildApp();
+    // The pool connects lazily, so health needs no database.
+    app = buildApp({ config: testConfig(), db: createPool("postgres://unused") });
     await app.ready();
   });
 

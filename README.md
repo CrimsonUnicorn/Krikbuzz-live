@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Status: Phase 0 (skeleton) complete.** The API serves `GET /api/health` and the web app is a placeholder page; no match features exist yet. See [docs/progress.md](docs/progress.md).
+> **Status: Phase 1 (authentication) complete.** The API serves health, signup, login and `GET /api/me`; the web app is a placeholder page; no match features exist yet. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -25,7 +25,7 @@ npm run db:migrate
 ```
 
 ## Environment Configuration
-Every variable is documented in `.env.example` (validated by `apps/api/src/config.ts`). The API refuses to start without `DATABASE_URL` and a `JWT_SECRET` of at least 32 characters. Never commit `.env`.
+Every variable is documented in `.env.example` (validated by `apps/api/src/config.ts`). The API refuses to start without `DATABASE_URL` and a `JWT_SECRET` of at least 32 characters. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8+ characters) before first start to create an admin. Never commit `.env`.
 
 ## Development Commands (tested)
 ```bash
@@ -49,7 +49,7 @@ Planned, **not yet available**: `npm run test:contract`, `npm run loadtest:ws`.
 Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
 
 ## Tested Commands
-All commands in the Installation, Development and Testing sections above were run successfully at the end of Phase 0 (2026-12-21). Build/deploy tooling (Dockerfile, Vercel, Render) is not yet created or tested.
+All commands in the Installation, Development and Testing sections above were run successfully on 2026-12-22 (end of Phase 1), except `npm run dev:api` and `npm run dev:web`, last run at the end of Phase 0 (2026-12-21). Build/deploy tooling (Dockerfile, Vercel, Render) is not yet created or tested.
 
 ## Documentation Index
 | Doc | Purpose |

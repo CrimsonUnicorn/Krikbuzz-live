@@ -1,6 +1,6 @@
 # References Index
 
-Official documentation links below are the canonical project sites; **confirm versions and details at implementation time** and record installed versions here once Phase 0 pins them (none installed yet).
+Official documentation links below are the canonical project sites; **confirm versions and details at implementation time** and record installed versions here once Phase 0 pins them (installed versions below).
 
 ## Problem Area to Reference Map
 | Problem Area | Reference |
@@ -58,13 +58,13 @@ Official documentation links below are the canonical project sites; **confirm ve
 | OWASP Top 10 | https://owasp.org/www-project-top-ten/ |
 | Grafana k6 (optional load tool) | https://grafana.com/docs/k6/latest/ |
 
-Libraries with unconfirmed choice (find official docs when selected): bcryptjs, JWT plugin (`@fastify/jwt`), CORS plugin, service worker tooling for Next.js (decided in P11 via ADR). Backend host: Render (confirmed).
+Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt](https://github.com/fastify/fastify-jwt), [@fastify/cors](https://github.com/fastify/fastify-cors). Unconfirmed choice (find official docs when selected): service worker tooling for Next.js (decided in P11 via ADR). Backend host: Render (confirmed).
 
 ## Installed Versions (pinned by package-lock.json, 2026-12-21)
-Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, tsx 4.23.16, zod 4.6.7, pg 8.23.1, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
+Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 0; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 1; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -74,6 +74,8 @@ Files marked **(exists)** are in the repo as of the end of Phase 0; all others a
 | `apps/api/src/db/pool.ts`, `db/migrate.ts` (exists) | pg pool; SQL migration runner |
 | `apps/api/test/helpers/db.ts` (exists) | Isolated test schema helper |
 | `apps/web/src/lib/config.ts` (exists) | Public API/WS URLs |
+| `apps/api/src/modules/auth/*`, `modules/users/*` (exists) | Signup, login, admin seed, `/api/me`, user repository |
+| `apps/api/src/plugins/auth.ts`, `cors.ts`, `errors.ts` (exists) | Guards; CORS and security headers; error format |
 
 Planned files:
 

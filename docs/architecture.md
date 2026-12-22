@@ -1,6 +1,6 @@
 # Architecture
 
-Everything here is **planned**; no source code exists yet. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+The skeleton (P0) and authentication (P1) exist; everything else here is **planned**. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -171,6 +171,8 @@ Ball payload: `{type:"ball", seq, matchId, cycle, innings, over, deliveryInOver,
 
 Error shape: `{error:{code,message}}`.
 
+Auth status codes: signup 201 (409 `EMAIL_TAKEN`), login 200 (401 `INVALID_CREDENTIALS`, 429 `RATE_LIMITED` with `Retry-After`), invalid input 400 `VALIDATION_ERROR`.
+
 ### WebSocket protocol
 `GET /ws?matchId=<id>&since=<seq>` (public, one shared connection per match, ADR-015). Server → client JSON text frames; every frame has a `type`:
 
@@ -185,7 +187,7 @@ Error shape: `{error:{code,message}}`.
 Rules: only `ball` frames participate in the strict sequence. On connect the server sends every ball with `seq > since` in order, then live balls; non-ball frames never affect ball ordering. Clients are read-only on the socket and post via REST.
 
 ## Authentication and Authorization
-Signup creates `fan`. Login/signup issue a JWT (sub, role, exp). `authenticate` hook verifies the Bearer token; `requireRole('admin')` guards simulate. Admin comes only from env seed. Role is enforced server-side on every protected route.
+Signup creates `fan`. Login/signup issue an HS256 JWT (sub, role, exp). The `authenticate` hook verifies the Bearer token and re-reads the user and role from the database; `requireRole('admin')` will guard simulate (2.7). Admin comes only from env seed. Password, login-limit and seeding rules: ADR-022. Role is enforced server-side on every protected route.
 
 ## State Management
 - Server: Postgres is the only source of truth; in-memory caches are rebuildable.

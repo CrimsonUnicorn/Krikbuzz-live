@@ -80,6 +80,8 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 ## Results Log
 - **2026-12-21, Phase 0:** lint, typecheck, build, format:check pass. `npm test`: apps/api 13 tests pass (health 2, config 7, migration runner/test-schema helper 4). DB tests require `docker compose up -d`. Manual: health endpoint, web placeholder page, `db:migrate` idempotency verified.
 
+- **2026-12-22, Phase 1:** lint, typecheck, format:check, build pass. `npm test`: apps/api 40 tests in 7 files (users repo, auth, roles, auth security added). Live smoke of signup, login, `/api/me`, admin seed. `tests/contract` does not exist yet (12.1).
+
 ## Definition of Done
 - [ ] Task requirements satisfied.
 - [ ] Acceptance criteria verified.
