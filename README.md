@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Status: Phase 1 (authentication) complete.** The API serves health, signup, login and `GET /api/me`; the web app is a placeholder page; no match features exist yet. See [docs/progress.md](docs/progress.md).
+> **Phase 2 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay and admin controls. The web app is a placeholder. WebSocket delivery is planned for Phase 3. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -34,6 +34,14 @@ npm run dev:web     # http://localhost:3000
 npm run db:migrate
 npm run format      # prettier (markdown/docs are excluded)
 ```
+
+## Demo match (tested)
+Run migrations before starting the API. The simulator starts on listen and resumes from PostgreSQL.
+```bash
+curl localhost:4000/api/matches
+curl 'localhost:4000/api/matches/demo/balls?since=0'
+```
+Use `GET /api/matches/demo` for the current score. An admin bearer token is required for `POST /api/matches/demo/simulate`. Actions are documented in [the API contracts](docs/architecture.md#api-contracts).
 
 ## Testing (tested)
 ```bash

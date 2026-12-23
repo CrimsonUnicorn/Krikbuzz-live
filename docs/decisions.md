@@ -158,3 +158,10 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - **Selected:** Passwords 8 characters minimum, 72 bytes maximum (bcrypt limit), cost 10. Names 1-50 characters. Emails trimmed and lower-cased. 10 failed logins per IP+email in 15 minutes gives 429; successful logins do not count. Tokens last 7 days (`JWT_EXPIRES_IN`). Role is re-read from the database on every authenticated request. Packages: `bcryptjs`, `@fastify/jwt`, `@fastify/cors`; security headers set by hand. The admin seed only creates a new account: it never promotes an existing fan (that would give admin to whoever registered the address first; a warning is logged) and never resets an existing admin's password.
 - **Trade-offs:** No token revocation short of deleting the user. Limiter state is per instance and lost on restart. Changing `ADMIN_PASSWORD` does not update an existing admin. Signup returns 409 for a registered email, so signup can reveal that an address exists (login does not).
 - **Reconsider if:** hidden tests need shorter passwords or other status codes, or abuse requires per-IP or signup limits.
+
+## ADR-023: Demo simulation and replay implementation (2026-12-23)
+- Seed the two fixed squads and demo in migration 002. The migration runner applies it once, avoiding a separate startup seed script.
+- The Fastify app owns one demo runner for both HTTP controls and server lifecycle. The server closes the app on termination. The timer caps its target period at 2,900 ms to leave room for commit latency within the three-second requirement. Delayed execution or database outages can still exceed the target.
+- Store the latest visible cycle separately from the next delivery cursor. This keeps the final score visible until the first delivery of the next cycle. Reset advances the visible cycle immediately.
+- Use the home squad first, five rotating bowlers and a seeded outcome distribution. This simplified demo generates caught and bowled dismissals. Scoreboard fixtures also cover run-outs.
+- Stream complete replay by default. Pagination is opt-in to preserve the required response for callers that send only since.

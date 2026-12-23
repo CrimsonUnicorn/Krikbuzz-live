@@ -2,6 +2,9 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastif
 import type { Config } from "./config";
 import type { Pool } from "./db/pool";
 import { authRoutes } from "./modules/auth/routes";
+import { matchRoutes } from "./modules/matches/routes";
+import { createRunner } from "./modules/simulator/runner";
+import { simulateRoutes } from "./modules/simulator/routes";
 import { userRoutes } from "./modules/users/routes";
 import { registerAuth } from "./plugins/auth";
 import { registerHttpSecurity } from "./plugins/cors";
@@ -25,5 +28,16 @@ export function buildApp(
   app.register(healthRoutes, { prefix: "/api" });
   app.register(authRoutes, { prefix: "/api/auth", db, now });
   app.register(userRoutes, { prefix: "/api", db });
+  app.register(matchRoutes, { prefix: "/api", db });
+  const runner = createRunner(db, config.simBallIntervalMs, undefined, "demo", (error) =>
+    app.log.error(error),
+  );
+  app.addHook("preClose", async () => {
+    await runner.stop();
+  });
+  app.addHook("onListen", async () => {
+    runner.start();
+  });
+  app.register(simulateRoutes, { prefix: "/api", db, runner });
   return app;
 }

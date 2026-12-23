@@ -1,8 +1,8 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 and P1 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P2 are implemented; later tasks are **Pending**.
 
-Rules: work one task at a time, in order, respecting dependencies. Verification commands are **planned** (they will exist once Phase 0 is done). Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
+Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
 **Priority rule:** all mandatory work (phases P0–P8, requirements C1–C7, SIM, M1–M7) is completed and verified before the optional phases P9 (G1), P10 (G2) and P11 (bonus). Hard guarantees for every task: AI work never blocks ball ingestion, scoreboard updates or WebSocket broadcast; prediction lock and uniqueness are enforced atomically in the backend; AI answers use only verified stored data. If an answer from the user ever conflicts with `problem.md`, stop and ask.
 
@@ -13,8 +13,8 @@ Planned root scripts (created in 0.1/0.2/0.4/0.5): `lint`, `typecheck`, `test`, 
 | Phase | Name | Requirements | Status |
 |---|---|---|---|
 | P0 | Project Skeleton and Environment Setup | Foundation, C1 | Completed |
-| P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Completed (awaiting approval) |
-| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Pending |
+| P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Completed |
+| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Completed (awaiting approval) |
 | P3 | Realtime WebSocket Hub (M3) | M3, C4 | Pending |
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Pending |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Pending |
@@ -371,7 +371,7 @@ feat(api): add Postgres pool and migration runner
 ## Phase P1: Authentication and Roles (M1)
 
 **Phase ID:** P1
-**Status:** Completed (awaiting user approval to proceed)
+**Status:** Completed
 **Dependencies/prerequisites:** P0 complete
 
 ### Objective
@@ -409,7 +409,7 @@ Secure signup/login with bearer tokens and server-enforced fan/admin roles.
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received (summary delivered; approval pending)
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add authentication and role enforcement`
 
@@ -637,7 +637,7 @@ feat(api): harden auth and unify error format
 ## Phase P2: Match Domain, Ball Model, Scoreboard and Simulator (M2)
 
 **Phase ID:** P2
-**Status:** Pending
+**Status:** Completed (awaiting approval for P3)
 **Dependencies/prerequisites:** P1 complete
 
 ### Objective
@@ -659,32 +659,33 @@ Store sequenced deliveries, compute a ball-correct scoreboard, and run an always
 - docs/troubleshooting.md
 
 ### Phase Verification Commands
-- `npm test -w apps/api -- scoreboard simulator balls`
+- `npm test -w packages/shared`
+- `npm test -w apps/api`
 - `curl localhost:4000/api/matches`
 - `curl 'localhost:4000/api/matches/demo/balls?since=0'`
 
 ### Phase Acceptance Criteria
-- [ ] Demo match emits a ball at least every 3 s and loops
-- [ ] since=N returns exactly balls with seq>N in order
-- [ ] Scoreboard equals a from-scratch recompute for every prefix
+- [x] Demo match emits a ball at least every 3 s and loops
+- [x] since=N returns exactly balls with seq>N in order
+- [x] Scoreboard equals a from-scratch recompute for every prefix
 
 ### Potential Blockers
 - Cricket-rule edge cases (extras, free hits, innings end)
 - Looping semantics vs. prediction keys
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add match domain, scoreboard and ball simulator`
 
 ### Task 2.1: Shared domain types and scoreboard calculator
 
-Status: Pending
+Status: Completed
 Dependencies: 0.1
 Requirement Reference: problem.md — M2
 
@@ -692,19 +693,19 @@ Requirement Reference: problem.md — M2
 Define Ball/Scoreboard types and a pure function computing runs, wickets, legal-ball overs and run rate.
 
 #### Checklist
-- [ ] Define Ball, Extras, Wicket, Scoreboard types in packages/shared
-- [ ] Implement computeScoreboard(balls), counting legal balls separately from total deliveries (ADR-016)
-- [ ] Overs format e.g. 12.3 from legal balls only
-- [ ] Run rate = runs / (legalBalls/6), 2 decimals, 0 when no legal ball
-- [ ] Implement per-batter and per-bowler aggregates
-- [ ] Unit tests incl. wides, no-balls, byes, leg-byes, wickets
-- [ ] Illegal-delivery tests: wide with runs, no-ball with bat runs, no-ball with byes/leg-byes, wide on first and last ball of an over, multiple extras in one over, over ends only after exactly 6 legal balls
-- [ ] Display tests for overs notation (0.1, 12.3, 20.0) and run rate rounding
+- [x] Define Ball, Extras, Wicket, Scoreboard types in packages/shared
+- [x] Implement computeScoreboard(balls), counting legal balls separately from total deliveries (ADR-016)
+- [x] Overs format e.g. 12.3 from legal balls only
+- [x] Run rate = runs / (legalBalls/6), 2 decimals, 0 when no legal ball
+- [x] Implement per-batter and per-bowler aggregates
+- [x] Unit tests incl. wides, no-balls, byes, leg-byes, wickets
+- [x] Illegal-delivery tests: wide with runs, no-ball with bat runs, no-ball with byes/leg-byes, wide on first and last ball of an over, multiple extras in one over, over ends only after exactly 6 legal balls
+- [x] Display tests for overs notation (0.1, 12.3, 20.0) and run rate rounding
 
 #### Files to Create or Modify
-- packages/shared/src/types.ts (planned)
-- packages/shared/src/scoreboard.ts (planned)
-- packages/shared/test/scoreboard.test.ts (planned)
+- packages/shared/src/types.ts
+- packages/shared/src/scoreboard.ts
+- packages/shared/test/scoreboard.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M2
@@ -720,27 +721,30 @@ Wide and no-ball add runs but are not legal balls. Define extras rules in docs/a
 `npm test -w packages/shared`
 
 #### Acceptance Criteria
-- [ ] Overs count legal balls only
-- [ ] Run rate correct on known fixtures
-- [ ] Property test: incremental fold equals full recompute
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Overs count legal balls only
+- [x] Run rate correct on known fixtures
+- [x] Property test: incremental fold equals full recompute
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Ambiguity over runs conceded by bowler for byes (assumed: not charged)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(shared): add ball types and scoreboard calculator
 
+#### Completion Notes
+2026-12-23 — Shared types, scoreboard and exports added. Shared Vitest and typecheck passed.
+
 ### Task 2.2: Match, team, player and ball migrations with demo seed
 
-Status: Pending
+Status: Completed
 Dependencies: 0.5
 Requirement Reference: problem.md — Persistent storage; id demo
 
@@ -748,14 +752,14 @@ Requirement Reference: problem.md — Persistent storage; id demo
 Create the schema for matches, teams, players, balls and the simulator cursor, and seed the demo match.
 
 #### Checklist
-- [ ] Migration: teams, players, matches, balls (PK match_id+seq; columns incl. cycle, innings, over 1-based, delivery_in_over, legal_balls_in_over, is_legal), match_state
-- [ ] Seed demo match with two fictional squads of 11
-- [ ] Index for balls(match_id, seq)
+- [x] Migration: teams, players, matches, balls (PK match_id+seq; columns incl. cycle, innings, over 1-based, delivery_in_over, legal_balls_in_over, is_legal), match_state
+- [x] Seed demo match with two fictional squads of 11
+- [x] Index for balls(match_id, seq)
 
 #### Files to Create or Modify
-- apps/api/migrations/002_matches.sql (planned)
-- apps/api/migrations/003_balls.sql (planned)
-- apps/api/src/modules/matches/seed.ts (planned)
+- apps/api/migrations/002_matches.sql
+- apps/api/migrations/003_balls.sql
+- apps/api/test/matchSchema.test.ts (seed in migration 002)
 
 #### Reference Files
 - problem.md — problem.md — Persistent storage; id demo
@@ -770,26 +774,29 @@ Use fictional player names. Seed must be idempotent. seq is per match, strictly 
 `npm run db:migrate; psql -c 'select id from matches'`
 
 #### Acceptance Criteria
-- [ ] Match id demo exists after startup
-- [ ] Duplicate (match_id, seq) rejected
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Match id demo exists after startup
+- [x] Duplicate (match_id, seq) rejected
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Schema churn when adding cycle and innings keys
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add match and ball schema with demo seed
 
+#### Completion Notes
+2026-12-23 — 002_matches.sql and 003_balls.sql applied. Seed lives in the versioned migration. psql and matchSchema test verified demo, squads, rerun and duplicate rejection.
+
 ### Task 2.3: Ball repository with atomic sequencing
 
-Status: Pending
+Status: Completed
 Dependencies: 2.2
 Requirement Reference: problem.md — M2 (every delivery stored with seq)
 
@@ -797,14 +804,14 @@ Requirement Reference: problem.md — M2 (every delivery stored with seq)
 Append balls with a gap-free, race-safe seq and read them back by seq.
 
 #### Checklist
-- [ ] appendBall(matchId, ballData) assigning seq in a transaction
-- [ ] listSince(matchId, since, limit)
-- [ ] getLatestSeq(matchId)
-- [ ] Concurrency test
+- [x] appendBall(matchId, ballData) assigning seq in a transaction
+- [x] listSince(matchId, since, limit)
+- [x] getLatestSeq(matchId)
+- [x] Concurrency test
 
 #### Files to Create or Modify
-- apps/api/src/modules/balls/repo.ts (planned)
-- apps/api/test/balls.repo.test.ts (planned)
+- apps/api/src/modules/balls/repo.ts
+- apps/api/test/balls.repo.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M2 (every delivery stored with seq)
@@ -819,26 +826,29 @@ Lock the match_state row (or use SELECT ... FOR UPDATE) to allocate seq. Single 
 `npm test -w apps/api -- balls.repo`
 
 #### Acceptance Criteria
-- [ ] Concurrent appends produce unique increasing seq
-- [ ] listSince returns ordered results
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Concurrent appends produce unique increasing seq
+- [x] listSince returns ordered results
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Contention if multiple writers (resolved by 9.2)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add ball repository with atomic seq
 
+#### Completion Notes
+2026-12-23 — Ball repository concurrency, rollback, ordered replay, limit and API typecheck passed.
+
 ### Task 2.4: Ball generation engine
 
-Status: Pending
+Status: Completed
 Dependencies: 2.1
 Requirement Reference: problem.md — A ball simulator (you build it)
 
@@ -846,17 +856,17 @@ Requirement Reference: problem.md — A ball simulator (you build it)
 A pure, seedable engine that produces plausible T20 deliveries and manages innings state.
 
 #### Checklist
-- [ ] Probabilistic outcome model (dots, 1-6, wide, no-ball, bye, leg-bye, wickets)
-- [ ] Striker rotation, batter/bowler selection, bowler over limit (max 4)
-- [ ] Innings ends at 20 overs, 10 wickets, or target reached
-- [ ] Cycle increments after innings 2 so the match loops
-- [ ] Seeded RNG for deterministic tests
-- [ ] Populate deliveryInOver, legalBallsInOver and isLegal; wides/no-balls never advance the legal count
-- [ ] Invariant tests over many seeded full matches (every over has exactly 6 legal balls unless the innings ends)
+- [x] Probabilistic outcome model (dots, 1-6, wide, no-ball, bye, leg-bye, wickets)
+- [x] Striker rotation, batter/bowler selection, bowler over limit (max 4)
+- [x] Innings ends at 20 overs, 10 wickets, or target reached
+- [x] Cycle increments after innings 2 so the match loops
+- [x] Seeded RNG for deterministic tests
+- [x] Populate deliveryInOver, legalBallsInOver and isLegal; wides/no-balls never advance the legal count
+- [x] Invariant tests over many seeded full matches (every over has exactly 6 legal balls unless the innings ends)
 
 #### Files to Create or Modify
-- apps/api/src/modules/simulator/engine.ts (planned)
-- apps/api/test/engine.test.ts (planned)
+- apps/api/src/modules/simulator/engine.ts
+- apps/api/test/engine.test.ts
 
 #### Reference Files
 - problem.md — problem.md — A ball simulator (you build it)
@@ -872,26 +882,29 @@ Engine takes state and returns next ball plus next state. No I/O, no timers.
 `npm test -w apps/api -- engine`
 
 #### Acceptance Criteria
-- [ ] Simulated full match respects all cricket-rule invariants
-- [ ] Same seed gives same sequence
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Simulated full match respects all cricket-rule invariants
+- [x] Same seed gives same sequence
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Realism vs. effort; keep it simple
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add deterministic ball generation engine
 
+#### Completion Notes
+2026-12-23 — Seeded engine tests passed across 30 T20 cycles, including rotation, over limits, free hits and innings transitions. API typecheck passed.
+
 ### Task 2.5: Simulator runner
 
-Status: Pending
+Status: Completed
 Dependencies: 2.3, 2.4
 Requirement Reference: problem.md — demo match, one ball every 3 s, loops forever
 
@@ -899,16 +912,16 @@ Requirement Reference: problem.md — demo match, one ball every 3 s, loops fore
 Drive the demo match on a timer, persisting each ball and resuming after restarts.
 
 #### Checklist
-- [ ] Ticker emitting a ball every SIM_BALL_INTERVAL_MS (default 3000, never more than 3000)
-- [ ] Persist ball and cursor in one transaction
-- [ ] Resume from match_state after restart
-- [ ] Emit in-process 'ball' event after commit
-- [ ] Start/stop lifecycle hooks in server.ts
+- [x] Ticker emitting a ball every SIM_BALL_INTERVAL_MS (default 3000, never more than 3000)
+- [x] Persist ball and cursor in one transaction
+- [x] Resume from match_state after restart
+- [x] Emit in-process 'ball' event after commit
+- [x] Fastify start/stop hooks in app.ts and signal handlers in server.ts
 
 #### Files to Create or Modify
-- apps/api/src/modules/simulator/runner.ts (planned)
-- apps/api/src/events/bus.ts (planned)
-- apps/api/test/runner.test.ts (planned)
+- apps/api/src/modules/simulator/runner.ts
+- apps/api/src/events/bus.ts
+- apps/api/test/runner.test.ts
 
 #### Reference Files
 - problem.md — problem.md — demo match, one ball every 3 s, loops forever
@@ -924,27 +937,30 @@ Use fake timers in tests. Schedule with drift correction. Event bus is an interf
 `npm test -w apps/api -- runner; run the server and watch seq grow`
 
 #### Acceptance Criteria
-- [ ] Interval at most 3 s between balls
-- [ ] Seq continues across restarts and loops
-- [ ] No gaps in seq
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Interval at most 3 s between balls
+- [x] Seq continues across restarts and loops
+- [x] No gaps in seq
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Free hosting that sleeps would stall the demo
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add simulator runner and event bus
 
+#### Completion Notes
+2026-12-23 — Runner and bus tests passed for commit visibility, restart, timer control and loop continuity. Live seq 1–3 showed 2.86 s and 2.90 s gaps.
+
 ### Task 2.6: Matches and balls REST endpoints
 
-Status: Pending
+Status: Completed
 Dependencies: 2.3
 Requirement Reference: problem.md — GET /api/matches; GET /api/matches/:id/balls?since
 
@@ -952,14 +968,14 @@ Requirement Reference: problem.md — GET /api/matches; GET /api/matches/:id/bal
 Expose matches with live scoreboard and the replay endpoint.
 
 #### Checklist
-- [ ] GET /api/matches list with status and scoreboard summary
-- [ ] GET /api/matches/:id detail with full scoreboard
-- [ ] GET /api/matches/:id/balls?since= returning {balls:[...]} for seq>since, ordered
-- [ ] Validation, 404 for unknown match, sane max page size with continuation
+- [x] GET /api/matches list with status and scoreboard summary
+- [x] GET /api/matches/:id detail with full scoreboard
+- [x] GET /api/matches/:id/balls?since= returning {balls:[...]} for seq>since, ordered
+- [x] Validation, 404 for unknown match, sane max page size with continuation
 
 #### Files to Create or Modify
-- apps/api/src/modules/matches/routes.ts (planned)
-- apps/api/test/matches.test.ts (planned)
+- apps/api/src/modules/matches/routes.ts
+- apps/api/test/matches.test.ts
 
 #### Reference Files
 - problem.md — problem.md — GET /api/matches; GET /api/matches/:id/balls?since
@@ -974,27 +990,30 @@ balls responses must contain every ball after since. If paginating, never silent
 `npm test -w apps/api -- matches`
 
 #### Acceptance Criteria
-- [ ] since=0 returns all balls
-- [ ] since=N returns only seq>N
-- [ ] Unknown match gives 404
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] since=0 returns all balls
+- [x] since=N returns only seq>N
+- [x] Unknown match gives 404
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Large replays; consider a high default limit instead of truncation
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add matches and balls endpoints
 
+#### Completion Notes
+2026-12-23 — Match routes passed typecheck and injection tests including 1,002 ordered balls, exclusive since, optional continuation, 400 and 404.
+
 ### Task 2.7: Admin simulate endpoint
 
-Status: Pending
+Status: Completed
 Dependencies: 1.3, 2.5
 Requirement Reference: problem.md — POST /api/matches/:id/simulate admin only
 
@@ -1002,14 +1021,14 @@ Requirement Reference: problem.md — POST /api/matches/:id/simulate admin only
 Allow admins to control the simulator.
 
 #### Checklist
-- [ ] POST /api/matches/:id/simulate with optional {action: step|start|stop|reset}, default step
-- [ ] requireRole('admin')
-- [ ] reset starts a new cycle without reusing seq
-- [ ] Tests for 401/403/200
+- [x] POST /api/matches/:id/simulate with optional {action: step|start|stop|reset}, default step
+- [x] requireRole('admin')
+- [x] reset starts a new cycle without reusing seq
+- [x] Tests for 401/403/200
 
 #### Files to Create or Modify
-- apps/api/src/modules/simulator/routes.ts (planned)
-- apps/api/test/simulate.test.ts (planned)
+- apps/api/src/modules/simulator/routes.ts
+- apps/api/test/simulate.test.ts
 
 #### Reference Files
 - problem.md — problem.md — POST /api/matches/:id/simulate admin only
@@ -1024,25 +1043,29 @@ Reset must not delete history or reset seq. Document the response body in archit
 `npm test -w apps/api -- simulate`
 
 #### Acceptance Criteria
-- [ ] Anonymous gives 401, fan gives 403, admin gives 2xx
-- [ ] step appends exactly one ball
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Anonymous gives 401, fan gives 403, admin gives 2xx
+- [x] step appends exactly one ball
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Contract tests may expect a specific body; unknown
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add admin simulate endpoint
 
----
+#### Completion Notes
+2026-12-23 — Simulator routes and lifecycle passed API typecheck and 401, 403, 200, validation, step, start, stop, reset and history checks.
 
+2026-12-23, Phase 2 — Format check, lint, typecheck, web build and 49 tests passed (47 API, 2 shared, no web tests). Migration rerun applied nothing. Default timer gaps measured 2.86 and 2.90 seconds locally. Accelerated live HTTP smoke at 25 ms reached cycle 2, returned seq 1–265 in order and started at 101 for since=100.
+
+---
 ## Phase P3: Realtime WebSocket Hub (M3)
 
 **Phase ID:** P3

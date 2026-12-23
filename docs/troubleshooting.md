@@ -87,3 +87,6 @@ Entries under Resolved were encountered during implementation. The rest are **Po
 ## TS-P09: Clock skew skews latency measurements (Potential)
 - **Prevention:** Measure cross-client receipt spread and server-timestamp deltas; run client on same host for baseline.
 - **Status:** Potential
+
+### TS-004: Restricted development shell denies local socket access
+On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for its IPC pipe. Running Compose, migrations and database checks in the approved environment with local socket access resolved both errors. Migration rerun and all DB tests passed.

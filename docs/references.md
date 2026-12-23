@@ -64,7 +64,7 @@ Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt]
 Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 1; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 2; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -76,20 +76,23 @@ Files marked **(exists)** are in the repo as of the end of Phase 1; all others a
 | `apps/web/src/lib/config.ts` (exists) | Public API/WS URLs |
 | `apps/api/src/modules/auth/*`, `modules/users/*` (exists) | Signup, login, admin seed, `/api/me`, user repository |
 | `apps/api/src/plugins/auth.ts`, `cors.ts`, `errors.ts` (exists) | Guards; CORS and security headers; error format |
+| `apps/api/src/modules/simulator/engine.ts` (exists) | Pure ball generation |
+| `apps/api/src/modules/simulator/runner.ts` (exists) | Timer, persistence, events |
+| `apps/api/src/modules/balls/repo.ts` (exists) | Seq allocation, `listSince` |
+| `packages/shared/src/scoreboard.ts` (exists) | Scoreboard calculator |
+| `apps/api/src/modules/matches/routes.ts`, `simulator/routes.ts` (exists) | Public and admin match endpoints |
+| `apps/api/src/events/bus.ts` (exists) | Local delivery events |
+| `apps/api/migrations/002_matches.sql`, `003_balls.sql` (exists) | Squads, seed, cursor and deliveries |
 
 Planned files:
 
 | File | Responsibility |
 |---|---|
-| `apps/api/src/modules/simulator/engine.ts` | Pure ball generation |
-| `apps/api/src/modules/simulator/runner.ts` | Timer, persistence, events |
-| `apps/api/src/modules/balls/repo.ts` | Seq allocation, `listSince` |
 | `apps/api/src/modules/realtime/*` | Hub, replay, fan-out |
 | `apps/api/src/modules/predictions/*` | Windows, scoring, leaderboard |
 | `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*` | Chat, moderation, limits |
 | `apps/api/src/modules/llm/*` | LLM gateway |
 | `apps/api/src/modules/commentary/*`, `ask/*`, `summary/*` | AI features |
-| `packages/shared/src/scoreboard.ts` | Scoreboard calculator |
 | `packages/shared/src/predictions.ts` | Bucket and scoring |
 | `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
 | `scripts/loadtest-ws.mjs` | 50-client latency test |

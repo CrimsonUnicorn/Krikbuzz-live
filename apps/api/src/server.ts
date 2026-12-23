@@ -12,6 +12,10 @@ const config = loadConfig();
 const db = createPool(config.databaseUrl);
 const app = buildApp({ config, db }, { logger: true });
 app.addHook("onClose", () => db.end());
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.once(signal, () => {
+    void app.close();
+  });
 
 if (config.adminEmail && config.adminPassword) {
   const result = await seedAdmin(db, config.adminEmail, config.adminPassword);

@@ -82,6 +82,8 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 
 - **2026-12-22, Phase 1:** lint, typecheck, format:check, build pass. `npm test`: apps/api 40 tests in 7 files (users repo, auth, roles, auth security added). Live smoke of signup, login, `/api/me`, admin seed. `tests/contract` does not exist yet (12.1).
 
+- **2026-12-23, Phase 2** — Format check, lint, typecheck, web build and 49 tests passed (47 API, 2 shared, no web tests). Migration rerun applied nothing. Default timer gaps measured 2.86 and 2.90 seconds locally. Accelerated live HTTP smoke at 25 ms reached cycle 2, returned seq 1–265 in order and started at 101 for since=100.
+
 ## Definition of Done
 - [ ] Task requirements satisfied.
 - [ ] Acceptance criteria verified.

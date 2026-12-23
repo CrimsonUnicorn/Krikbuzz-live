@@ -1,6 +1,6 @@
 # Architecture
 
-The skeleton (P0) and authentication (P1) exist; everything else here is **planned**. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P2 exist, including auth, match storage, simulation, scoreboards and HTTP replay. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -80,7 +80,7 @@ Layered per module: `routes` (HTTP + zod) → `service` (rules) → `repo` (SQL)
 
 Background workers (leader only when G1 is on): simulator, over scorer, commentary worker, summary worker.
 
-## Database Schema (planned)
+## Database Schema (includes planned tables)
 ```mermaid
 erDiagram
   users ||--o{ predictions : makes
@@ -138,7 +138,8 @@ erDiagram
     text source }
   match_state { text match_id PK
     int last_seq
-    json sim_state }
+    int cycle
+    jsonb sim_state }
   innings_summaries { text match_id
     int cycle
     int innings
@@ -167,6 +168,10 @@ All under `/api`, JSON. `✱` = contract line from problem.md; others are additi
 | POST `/api/matches/:id/simulate` ✱ | admin | `{action?}` | `{ok,...}` |
 | GET `/api/matches/:id/summaries` | none | – | `{summaries}` (G2) |
 
+Replay captures the latest sequence before reading. By default it streams all matching rows in batches of 1,000 in a single JSON response. Optional `limit=1..1000` requests a page with `nextSince` (null at the end). Missing `since` defaults to zero.
+
+Simulation returns `{ok:true, action, running}`, plus `ball` for step or `cycle` for reset. Missing action defaults to step. Start and stop control the local timer. Reset clears the cursor and advances the cycle without changing the timer or deleting history. A restart automatically resumes simulation. The scoreboard describes the latest innings of the current cycle. After reset it is empty until the first new ball.
+
 Ball payload: `{type:"ball", seq, matchId, cycle, innings, over, deliveryInOver, legalBallsInOver, isLegal, batter, bowler, runsBat, extrasType, extrasRuns, totalRuns, wicket, createdAt}`; `over` is 1-based (ADR-016). `deliveryInOver` counts every delivery in the over; `legalBallsInOver` is legal balls completed after this delivery (0–6) and is not incremented by wides/no-balls. Display: scoreboard overs `<completed>.<legal>` (e.g. `12.3`).
 
 Error shape: `{error:{code,message}}`.
@@ -187,7 +192,7 @@ Auth status codes: signup 201 (409 `EMAIL_TAKEN`), login 200 (401 `INVALID_CREDE
 Rules: only `ball` frames participate in the strict sequence. On connect the server sends every ball with `seq > since` in order, then live balls; non-ball frames never affect ball ordering. Clients are read-only on the socket and post via REST.
 
 ## Authentication and Authorization
-Signup creates `fan`. Login/signup issue an HS256 JWT (sub, role, exp). The `authenticate` hook verifies the Bearer token and re-reads the user and role from the database; `requireRole('admin')` will guard simulate (2.7). Admin comes only from env seed. Password, login-limit and seeding rules: ADR-022. Role is enforced server-side on every protected route.
+Signup creates `fan`. Login/signup issue an HS256 JWT (sub, role, exp). The `authenticate` hook verifies the Bearer token and re-reads the user and role from the database; `requireRole('admin')` guards simulate (2.7). Admin comes only from env seed. Password, login-limit and seeding rules: ADR-022. Role is enforced server-side on every protected route.
 
 ## State Management
 - Server: Postgres is the only source of truth; in-memory caches are rebuildable.
@@ -259,6 +264,7 @@ flowchart TD
 | LLM gateway | Provider client, timeouts, retries |
 
 ### Extras and scoring rules (cricket)
+- Players are `{id,name}`. Wickets are null or `{kind,playerOutId}`. Extras types include `wide`, `no-ball`, `bye`, `leg-bye` and combined `no-ball-bye` and `no-ball-leg-bye`. Combined extras include the penalty, which alone is charged to the bowler from those extras. Run-outs do not credit the bowler.
 - Wide and no-ball: add 1 penalty run (plus any runs run), not a legal ball. Byes/leg-byes: legal ball, runs are extras not credited to the batter. Runs conceded by bowler exclude byes/leg-byes. Over ends after 6 legal balls. Run rate = total runs ÷ (legal balls ÷ 6).
 
 ## Error Handling
