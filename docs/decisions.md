@@ -165,3 +165,8 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - Store the latest visible cycle separately from the next delivery cursor. This keeps the final score visible until the first delivery of the next cycle. Reset advances the visible cycle immediately.
 - Use the home squad first, five rotating bowlers and a seeded outcome distribution. This simplified demo generates caught and bowled dismissals. Scoreboard fixtures also cover run-outs.
 - Stream complete replay by default. Pagination is opt-in to preserve the required response for callers that send only since.
+
+## ADR-024: WebSocket cursors and event references
+- The public socket defaults to `since=0`, matching the HTTP replay endpoint. A future cursor waits for a larger sequence. Clients should reconnect using their last processed delivery.
+- Follow ADR-015 by reserving `seq` for balls. Commentary references its delivery with `ballSeq`. The database key remains `seq`.
+- Terminate a stalled connection when its pending replay queue or socket backlog exceeds 1 MiB. PostgreSQL remains the durable replay source. One process handles fan-out until P9.

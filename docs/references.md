@@ -61,10 +61,10 @@ Official documentation links below are the canonical project sites; **confirm ve
 Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt](https://github.com/fastify/fastify-jwt), [@fastify/cors](https://github.com/fastify/fastify-cors). Unconfirmed choice (find official docs when selected): service worker tooling for Next.js (decided in P11 via ADR). Backend host: Render (confirmed).
 
 ## Installed Versions (pinned by package-lock.json, 2026-12-21)
-Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
+Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, ws 8.23.4 and @types/ws 8.18.2 (added 2026-12-23), tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 2; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 3; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -83,19 +83,20 @@ Files marked **(exists)** are in the repo as of the end of Phase 2; all others a
 | `apps/api/src/modules/matches/routes.ts`, `simulator/routes.ts` (exists) | Public and admin match endpoints |
 | `apps/api/src/events/bus.ts` (exists) | Local delivery events |
 | `apps/api/migrations/002_matches.sql`, `003_balls.sql` (exists) | Squads, seed, cursor and deliveries |
+| `apps/api/src/modules/realtime/*` (exists) | Upgrade, hub, replay, fan-out |
+| `packages/shared/src/events.ts` (exists) | WebSocket schemas |
+| `scripts/loadtest-ws.mjs` (exists) | Latency and reconnect verification |
 
 Planned files:
 
 | File | Responsibility |
 |---|---|
-| `apps/api/src/modules/realtime/*` | Hub, replay, fan-out |
 | `apps/api/src/modules/predictions/*` | Windows, scoring, leaderboard |
 | `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*` | Chat, moderation, limits |
 | `apps/api/src/modules/llm/*` | LLM gateway |
 | `apps/api/src/modules/commentary/*`, `ask/*`, `summary/*` | AI features |
 | `packages/shared/src/predictions.ts` | Bucket and scoring |
 | `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
-| `scripts/loadtest-ws.mjs` | 50-client latency test |
 
 ## Requirement to Implementation Reference
 See the traceability table in [plan.md §12](plan.md) and task IDs in [implementation_plan.md](implementation_plan.md).

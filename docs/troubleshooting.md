@@ -39,10 +39,10 @@ Entries under Resolved were encountered during implementation. The rest are **Po
 ## TS-P01: Missed or duplicated balls around reconnect (Potential)
 - **Symptoms:** Client shows a gap or repeated ball after reconnect.
 - **Root cause (hypothesis):** Live ball arrives between replay query and switch to live mode.
-- **Affected files (planned):** `apps/api/src/modules/realtime/replay.ts`, `apps/web/src/lib/useMatchFeed.ts`
-- **References:** architecture.md — Replay on connect; ADR-013
-- **Attempted / Resolution:** None yet.
-- **Verification (planned):** `ws.replay.test.ts` injecting a ball mid-replay.
+- **Affected files:** `apps/api/src/modules/realtime/replay.ts`, planned `apps/web/src/lib/useMatchFeed.ts`
+- **References:** architecture.md — Replay on connect, ADR-015
+- **Server prevention:** Register before reading the committed high-water mark and deduplicate during queue drain.
+- **Verified 2026-12-23:** `ws.replay.test.ts` pauses a read while a ball arrives, then checks the complete sequence.
 - **Prevention:** Buffering mode first; `lastSent` filter; dedupe by seq on client.
 - **Status:** Potential
 

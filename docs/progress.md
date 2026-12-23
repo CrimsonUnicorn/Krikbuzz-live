@@ -3,14 +3,16 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 2 complete and verified. **Awaiting approval for Phase 3.**
-- **Current phase:** P2 complete (next: P3)
-- **Current task:** None. Next is 3.1, WebSocket server and subscription registry.
+- **Stage:** Phase 3 complete and verified. **Awaiting approval for Phase 4.**
+- **Current phase:** P3 complete (next: P4)
+- **Current task:** None. Next is 4.1, predictions schema and pure scoring rules.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Last Git commit:** `feat(api): add match domain, scoreboard and ball simulator` (Phase 2).
-- **Next recommended action:** Review Phase 2 and approve Phase 3.
+- **Last Git commit:** `feat(api): add WebSocket hub with replay` (Phase 3).
+- **Next recommended action:** Review Phase 3 and approve Phase 4.
 
 ## Last Session Summary
+2026-12-23 (session 6) — Implemented and verified Phase 3. Local smoke servers stopped. Pre-existing lockfile edits remain in the working tree.
+
 2026-12-23 (session 5) — Phase 2 approved and implemented in order. Created a gitignored local .env, started PostgreSQL and applied migrations. Stopped smoke servers. Preserved pre-existing lockfile edits alongside the API workspace dependency. Single-instance simulation until P9.
 
 2026-12-22 (session 4): User approved Phase 0 and Phase 1, plus auth defaults and dependencies (ADR-022). Implemented tasks 1.1-1.4. Discarded an unexplained `package-lock.json` change, created a local `.env` (gitignored) and started the containers.
@@ -20,11 +22,20 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 3 added API realtime server, hub, replay, fanout, shared event schemas, WS test helpers and suites, and scripts/loadtest-ws.mjs. Updated app.ts, workspace manifests, lockfile, README and docs.
+
 Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ball repository, simulator, event bus, match and admin routes and six API test files. Updated app/server, API manifest, lockfile, README and docs.
 
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+2026-12-23, Phase 3 — Formatting, lint, typecheck, web build and 53 tests passed (51 API, 2 shared, no web tests). Local 50-client run with 440 live samples and five reconnects had p50/p99/max of 5/23/23 ms and 6 ms maximum spread. At a 250 ms simulator interval the same check passed at 5/9/10 ms and 4 ms maximum spread. No sequence gaps or duplicates. Hosted verification remains pending.
+
+- 3.4 — Load script passed locally with 50 clients, 440 live samples, five reconnects, p50 5 ms, p99 and max 23 ms, largest inter-client spread 6 ms.
+- 3.3 — Runner bus fan-out, metrics, heartbeat and backpressure verified. All four WebSocket tests and API typecheck passed.
+- 3.2 — Replay and API typecheck passed with a paused query, overlapping live events, interrupted replay, 501-ball history and future cursors.
+- 3.1 — Added shared event schemas, upgrade handling and match registry. ws.connect and API typecheck passed.
+
 2026-12-23, Phase 2 — Format check, lint, typecheck, web build and 49 tests passed (47 API, 2 shared, no web tests). Migration rerun applied nothing. Default timer gaps measured 2.86 and 2.90 seconds locally. Accelerated live HTTP smoke at 25 ms reached cycle 2, returned seq 1–265 in order and started at 101 for since=100.
 
 - 2.7 — Simulator routes and lifecycle passed API typecheck and 401, 403, 200, validation, step, start, stop, reset and history checks.
@@ -38,15 +49,15 @@ Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo
 2026-12-22, end of Phase 1 (all exit 0): `npm run format:check`, `lint`, `typecheck`, `test` (api: 40 tests in 7 files; shared/web: none yet), `build` (web). `db:migrate` applied `001_users.sql` and was a no-op on rerun. Live server: health, admin seed, login, `/api/me` (200 and 401), signup 201. Test accounts removed afterwards.
 
 ## Important Decisions
-User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render backend, scope M1–M7 + G1 + G2 + PWA bonus, adjacent-bucket scoring, seeded admin with simulate actions, T20 looping demo. Also confirmed 2026-12-21: 1-based overs with separate legal/total delivery counters; shared `/ws` with typed events (only `ball` has seq/replay); 409 for duplicate/locked predictions; ask requires auth + rate limit; mandatory (M1–M7) before G1/G2/bonus; AI never blocks ingestion; atomic prediction lock. See [decisions.md](decisions.md) ADR-001..023.
+User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render backend, scope M1–M7 + G1 + G2 + PWA bonus, adjacent-bucket scoring, seeded admin with simulate actions, T20 looping demo. Also confirmed 2026-12-21: 1-based overs with separate legal/total delivery counters; shared `/ws` with typed events (only `ball` has seq/replay); 409 for duplicate/locked predictions; ask requires auth + rate limit; mandatory (M1–M7) before G1/G2/bonus; AI never blocks ingestion; atomic prediction lock. See [decisions.md](decisions.md) ADR-001..024.
 
 ## Phase Status
 | Phase | Name | Tasks | Completed | Status |
 |---|---|---|---|---|
 | P0 | Project Skeleton and Environment Setup | 5 | 5 | Completed |
 | P1 | Authentication and Roles (M1) | 4 | 4 | Completed |
-| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | 7 | 7 | Completed (awaiting approval) |
-| P3 | Realtime WebSocket Hub (M3) | 4 | 0 | Pending |
+| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | 7 | 7 | Completed |
+| P3 | Realtime WebSocket Hub (M3) | 4 | 4 | Completed (awaiting approval) |
 | P4 | Predictions and Leaderboard (M4) | 4 | 0 | Pending |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | 5 | 0 | Pending |
 | P6 | AI Commentary and Ask the Match (M6) | 4 | 0 | Pending |
@@ -78,10 +89,10 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P2 | 2.5 | Simulator runner | 2.3, 2.4 | Completed |
 | P2 | 2.6 | Matches and balls REST endpoints | 2.3 | Completed |
 | P2 | 2.7 | Admin simulate endpoint | 1.3, 2.5 | Completed |
-| P3 | 3.1 | WebSocket server and subscription registry | 2.5 | Pending |
-| P3 | 3.2 | Replay-then-live protocol | 3.1 | Pending |
-| P3 | 3.3 | Fan-out, heartbeat and backpressure | 3.2 | Pending |
-| P3 | 3.4 | Realtime latency and reconnect verification | 3.3 | Pending |
+| P3 | 3.1 | WebSocket server and subscription registry | 2.5 | Completed |
+| P3 | 3.2 | Replay-then-live protocol | 3.1 | Completed |
+| P3 | 3.3 | Fan-out, heartbeat and backpressure | 3.2 | Completed |
+| P3 | 3.4 | Realtime latency and reconnect verification | 3.3 | Completed |
 | P4 | 4.1 | Predictions schema and pure scoring rules | 2.3 | Pending |
 | P4 | 4.2 | Create prediction endpoint with window and lock | 4.1, 1.3 | Pending |
 | P4 | 4.3 | Over-completion scorer | 4.2, 2.5 | Pending |
@@ -121,7 +132,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2); see Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3); see Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P3-P13 (41 tasks), starting with 3.1.
+Phases P4-P13 (37 tasks), starting with 4.1.

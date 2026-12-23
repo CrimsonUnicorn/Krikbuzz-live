@@ -1,6 +1,6 @@
 # Testing and Verification Strategy
 
-Commands for lint/typecheck/test/build/format:check, `db:migrate`, `dev:api`, `dev:web` exist and were run at the end of Phase 0. `test:contract` and `loadtest:ws` are still **planned**.
+Commands for lint/typecheck/test/build/format:check, `db:migrate`, `dev:api`, `dev:web` exist and were run at the end of Phase 0. `loadtest:ws` was verified locally in Phase 3. `test:contract` is planned for Phase 12.
 
 ## Tooling
 Vitest for unit/integration; `fastify.inject` for HTTP; `ws` clients for WebSocket tests; `scripts/loadtest-ws.mjs` for the 50-client test; `tests/contract` black-box suite driven by `BASE_URL`.
@@ -57,7 +57,7 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 `npm run lint`, `npm run typecheck`, `npm run build` (web and api) must pass with no new errors before a task is complete.
 
 ## Performance Verification
-`npm run loadtest:ws -- --url <ws-base> --clients 50`: every ball to every client within 1000 ms (max, not average); report p50/p99; reconnect assertions: no gaps/dupes.
+`npm run loadtest:ws -- --url <ws-base> --clients 50`: every ball to every client within 1000 ms (max, not average); report p50/p99; reconnect assertions: no gaps/dupes. The script reads demo history once for its initial cursor. It checks sequence continuity from the start, excludes setup and intentional replay delays from latency, and measures five live balls before the drop and two after catch-up. Connected peers remain timed while others are offline. Inter-client spread uses only the load generator clock.
 
 ## Requirement-to-Test Mapping
 | Req | Tests |
@@ -83,6 +83,8 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 - **2026-12-22, Phase 1:** lint, typecheck, format:check, build pass. `npm test`: apps/api 40 tests in 7 files (users repo, auth, roles, auth security added). Live smoke of signup, login, `/api/me`, admin seed. `tests/contract` does not exist yet (12.1).
 
 - **2026-12-23, Phase 2** — Format check, lint, typecheck, web build and 49 tests passed (47 API, 2 shared, no web tests). Migration rerun applied nothing. Default timer gaps measured 2.86 and 2.90 seconds locally. Accelerated live HTTP smoke at 25 ms reached cycle 2, returned seq 1–265 in order and started at 101 for since=100.
+
+- 2026-12-23, Phase 3 — Formatting, lint, typecheck, web build and 53 tests passed (51 API, 2 shared, no web tests). Local 50-client run with 440 live samples and five reconnects had p50/p99/max of 5/23/23 ms and 6 ms maximum spread. At a 250 ms simulator interval the same check passed at 5/9/10 ms and 4 ms maximum spread. No sequence gaps or duplicates. Hosted verification remains pending.
 
 ## Definition of Done
 - [ ] Task requirements satisfied.

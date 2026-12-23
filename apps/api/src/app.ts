@@ -3,6 +3,7 @@ import type { Config } from "./config";
 import type { Pool } from "./db/pool";
 import { authRoutes } from "./modules/auth/routes";
 import { matchRoutes } from "./modules/matches/routes";
+import { attachWebSocket } from "./modules/realtime/server";
 import { createRunner } from "./modules/simulator/runner";
 import { simulateRoutes } from "./modules/simulator/routes";
 import { userRoutes } from "./modules/users/routes";
@@ -38,6 +39,7 @@ export function buildApp(
   app.addHook("onListen", async () => {
     runner.start();
   });
+  attachWebSocket(app, db, config.corsOrigins, runner.bus);
   app.register(simulateRoutes, { prefix: "/api", db, runner });
   return app;
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P2 exist, including auth, match storage, simulation, scoreboards and HTTP replay. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P3 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -184,7 +184,7 @@ Auth status codes: signup 201 (409 `EMAIL_TAKEN`), login 200 (401 `INVALID_CREDE
 | `type` | Payload | Ordering/replay |
 |---|---|---|
 | `ball` | full ball payload above, `seq` integer | **Strictly increasing `seq`; replayed on reconnect** |
-| `commentary` | `{type, matchId, seq, text, source:"llm"\|"template"}` (`seq` = the ball it describes) | not replayed; backfilled via balls API |
+| `commentary` | `{type, matchId, ballSeq, text, source:"llm"\|"template"}` (`ballSeq` = the ball it describes) | not replayed; backfilled via balls API |
 | `chat` | `{type, id, matchId, user:{id,name}, text, createdAt}` | not replayed; history via `GET chat` |
 | `leaderboard` | `{type, matchId, top:[{rank,userId,name,points}]}` | not replayed; `GET leaderboard` |
 | `summary` | `{type, matchId, cycle, innings, highlights:[3 strings]}` (G2) | via `GET summaries` |
@@ -221,6 +221,10 @@ sequenceDiagram
   K->>B: leaderboard event
 ```
 ### Replay on connect/reconnect
+The public endpoint accepts a non-negative safe integer `since` (default 0). A future cursor suppresses deliveries through that sequence. The hub subscribes before reading the latest committed sequence, replays through that snapshot in batches of 250, then flushes overlapping live events with duplicate suppression. A gap closes the socket with 1011 so the client can reconnect from its last received sequence.
+
+Only `/ws` accepts upgrades. A supplied Origin must be on the API allow-list (403 otherwise). Unknown matches, invalid parameters and client messages close with 1008. Incoming messages are capped at 1 KiB. Ping checks run every 30 seconds. A missing pong or more than 1 MiB of pending live frames or socket backlog triggers termination. Hub metrics count current connections and queued sends. Shared schemas cover future event types, with only ball production active in P3.
+
 ```mermaid
 sequenceDiagram
   participant C as Client

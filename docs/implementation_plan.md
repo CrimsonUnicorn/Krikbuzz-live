@@ -1,12 +1,12 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P2 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P3 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
 **Priority rule:** all mandatory work (phases P0–P8, requirements C1–C7, SIM, M1–M7) is completed and verified before the optional phases P9 (G1), P10 (G2) and P11 (bonus). Hard guarantees for every task: AI work never blocks ball ingestion, scoreboard updates or WebSocket broadcast; prediction lock and uniqueness are enforced atomically in the backend; AI answers use only verified stored data. If an answer from the user ever conflicts with `problem.md`, stop and ask.
 
-Planned root scripts (created in 0.1/0.2/0.4/0.5): `lint`, `typecheck`, `test`, `build`, `dev:api`, `dev:web`, `db:migrate`, `test:contract`, `loadtest:ws`.
+Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, `dev:web`, `db:migrate`, `loadtest:ws`. The contract suite is planned for 12.1.
 
 ## Phase Overview
 
@@ -14,8 +14,8 @@ Planned root scripts (created in 0.1/0.2/0.4/0.5): `lint`, `typecheck`, `test`, 
 |---|---|---|---|
 | P0 | Project Skeleton and Environment Setup | Foundation, C1 | Completed |
 | P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Completed |
-| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Completed (awaiting approval) |
-| P3 | Realtime WebSocket Hub (M3) | M3, C4 | Pending |
+| P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Completed |
+| P3 | Realtime WebSocket Hub (M3) | M3, C4 | Completed (awaiting approval) |
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Pending |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Pending |
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Pending |
@@ -637,7 +637,7 @@ feat(api): harden auth and unify error format
 ## Phase P2: Match Domain, Ball Model, Scoreboard and Simulator (M2)
 
 **Phase ID:** P2
-**Status:** Completed (awaiting approval for P3)
+**Status:** Completed
 **Dependencies/prerequisites:** P1 complete
 
 ### Objective
@@ -679,7 +679,7 @@ Store sequenced deliveries, compute a ball-correct scoreboard, and run an always
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add match domain, scoreboard and ball simulator`
 
@@ -1069,7 +1069,7 @@ feat(api): add admin simulate endpoint
 ## Phase P3: Realtime WebSocket Hub (M3)
 
 **Phase ID:** P3
-**Status:** Pending
+**Status:** Completed (awaiting approval for P4)
 **Dependencies/prerequisites:** P2 complete
 
 ### Objective
@@ -1093,26 +1093,26 @@ Fan out every ball to all connected fans within 1 s and replay missed balls on r
 - `npm run loadtest:ws`
 
 ### Phase Acceptance Criteria
-- [ ] 50 clients each receive every ball within 1 s
-- [ ] Reconnect with since=N yields N+1..latest in order, then live, no dupes
+- [x] 50 clients each receive every ball within 1 s
+- [x] Reconnect with since=N yields N+1..latest in order, then live, no dupes
 
 ### Potential Blockers
 - Race between replay query and live events
 - Hosting proxy WebSocket timeouts
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add WebSocket hub with replay`
 
 ### Task 3.1: WebSocket server and subscription registry
 
-Status: Pending
+Status: Completed
 Dependencies: 2.5
 Requirement Reference: problem.md — WebSocket at /ws?matchId&since
 
@@ -1120,15 +1120,15 @@ Requirement Reference: problem.md — WebSocket at /ws?matchId&since
 Attach a ws server to the Fastify HTTP server and register clients by match.
 
 #### Checklist
-- [ ] Handle upgrade only for /ws
-- [ ] Validate matchId (exists) and since (non-negative integer, default 0 or latest per ADR)
-- [ ] Registry Map<matchId, Set<client>>
-- [ ] Close with clear codes on invalid input
+- [x] Handle upgrade only for /ws
+- [x] Validate matchId (exists) and since (non-negative integer, default 0 or latest per ADR)
+- [x] Registry Map<matchId, Set<client>>
+- [x] Close with clear codes on invalid input
 
 #### Files to Create or Modify
-- apps/api/src/modules/realtime/hub.ts (planned)
-- apps/api/src/modules/realtime/server.ts (planned)
-- apps/api/test/ws.connect.test.ts (planned)
+- apps/api/src/modules/realtime/hub.ts
+- apps/api/src/modules/realtime/server.ts
+- apps/api/test/ws.connect.test.ts
 
 #### Reference Files
 - problem.md — problem.md — WebSocket at /ws?matchId&since
@@ -1144,26 +1144,29 @@ Anonymous spectators are allowed. Messages are JSON text frames. One shared sock
 `npm test -w apps/api -- ws.connect`
 
 #### Acceptance Criteria
-- [ ] Valid connect succeeds
-- [ ] Invalid matchId closed with an error code
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Valid connect succeeds
+- [x] Invalid matchId closed with an error code
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Reverse proxy upgrade configuration
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add WebSocket server and registry
 
+#### Completion Notes
+2026-12-23 — Added shared event schemas, upgrade handling and match registry. ws.connect and API typecheck passed.
+
 ### Task 3.2: Replay-then-live protocol
 
-Status: Pending
+Status: Completed
 Dependencies: 3.1
 Requirement Reference: problem.md — M3 reconnect
 
@@ -1171,17 +1174,17 @@ Requirement Reference: problem.md — M3 reconnect
 On connect, send every ball with seq>since in order before live balls, with no gap or duplicate.
 
 #### Checklist
-- [ ] Register client in buffering mode first
-- [ ] Query listSince(since) and send in order
-- [ ] Flush buffered live balls with seq>lastSent
-- [ ] Switch to live mode
-- [ ] Test reconnect after missed balls
-- [ ] Tests: since=0, mid-stream, latest and beyond latest; reconnect during replay; repeated reconnects; strictly increasing seq with no duplicates
-- [ ] Event-ordering test: chat/commentary/leaderboard frames interleaved never reorder or drop balls; only `ball` frames carry seq
+- [x] Register client in buffering mode first
+- [x] Query listSince(since) and send in order
+- [x] Flush buffered live balls with seq>lastSent
+- [x] Switch to live mode
+- [x] Test reconnect after missed balls
+- [x] Tests: since=0, mid-stream, latest and beyond latest; reconnect during replay; repeated reconnects; strictly increasing seq with no duplicates
+- [x] Event-ordering test: chat/commentary/leaderboard frames interleaved never reorder or drop balls; only `ball` frames carry seq
 
 #### Files to Create or Modify
-- apps/api/src/modules/realtime/replay.ts (planned)
-- apps/api/test/ws.replay.test.ts (planned)
+- apps/api/src/modules/realtime/replay.ts
+- apps/api/test/ws.replay.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M3 reconnect
@@ -1197,25 +1200,28 @@ Replay in batches for large gaps but preserve order. Track lastSent per client a
 `npm test -w apps/api -- ws.replay`
 
 #### Acceptance Criteria
-- [ ] No missing, duplicated or out-of-order seq in tests including a ball arriving mid-replay
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] No missing, duplicated or out-of-order seq in tests including a ball arriving mid-replay
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Subtle race conditions
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add replay-then-live reconnect protocol
 
+#### Completion Notes
+2026-12-23 — Replay and API typecheck passed with a paused query, overlapping live events, interrupted replay, 501-ball history and future cursors.
+
 ### Task 3.3: Fan-out, heartbeat and backpressure
 
-Status: Pending
+Status: Completed
 Dependencies: 3.2
 Requirement Reference: problem.md — M3 within 1 second
 
@@ -1223,15 +1229,15 @@ Requirement Reference: problem.md — M3 within 1 second
 Broadcast each committed ball to all match clients promptly and clean up dead connections.
 
 #### Checklist
-- [ ] Subscribe hub to event bus 'ball'
-- [ ] Serialise JSON once per ball and send to all clients
-- [ ] Ping/pong heartbeat and terminate dead sockets
-- [ ] Drop or close clients exceeding bufferedAmount threshold
-- [ ] Metrics counters (connections, sent)
+- [x] Subscribe hub to event bus 'ball'
+- [x] Serialise JSON once per ball and send to all clients
+- [x] Ping/pong heartbeat and terminate dead sockets
+- [x] Drop or close clients exceeding bufferedAmount threshold
+- [x] Metrics counters (connections, sent)
 
 #### Files to Create or Modify
-- apps/api/src/modules/realtime/fanout.ts (planned)
-- apps/api/test/ws.fanout.test.ts (planned)
+- apps/api/src/modules/realtime/fanout.ts
+- apps/api/test/ws.fanout.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M3 within 1 second
@@ -1246,26 +1252,29 @@ Broadcast must not await commentary or other slow work. Closed clients replay on
 `npm test -w apps/api -- ws.fanout`
 
 #### Acceptance Criteria
-- [ ] All clients get each ball
-- [ ] Dead clients removed
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] All clients get each ball
+- [x] Dead clients removed
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Slow consumer handling
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add ball fan-out with heartbeat
 
+#### Completion Notes
+2026-12-23 — Runner bus fan-out, metrics, heartbeat and backpressure verified. All four WebSocket tests and API typecheck passed.
+
 ### Task 3.4: Realtime latency and reconnect verification
 
-Status: Pending
+Status: Completed
 Dependencies: 3.3
 Requirement Reference: problem.md — Realtime 20 pts: 50 clients, 1 s
 
@@ -1273,14 +1282,14 @@ Requirement Reference: problem.md — Realtime 20 pts: 50 clients, 1 s
 Provide a repeatable script that proves the 50-client latency and reconnect behaviour.
 
 #### Checklist
-- [ ] Script spawning 50 ws clients against a URL
-- [ ] Measure per-ball delivery latency using server-side ball timestamp (createdAt) and local receipt
-- [ ] Reconnect scenario with random drops
-- [ ] Assert max latency < 1000 ms and no seq gaps
+- [x] Script spawning 50 ws clients against a URL
+- [x] Measure per-ball delivery latency using server-side ball timestamp (createdAt) and local receipt
+- [x] Reconnect scenario with random drops
+- [x] Assert max latency < 1000 ms and no seq gaps
 
 #### Files to Create or Modify
-- scripts/loadtest-ws.mjs (planned)
-- docs/testing.md — update with results (planned)
+- scripts/loadtest-ws.mjs
+- docs/testing.md — update with results
 
 #### Reference Files
 - problem.md — problem.md — Realtime 20 pts: 50 clients, 1 s
@@ -1295,25 +1304,29 @@ Clock skew matters when testing remote; also report an alternate inter-client sp
 `npm run loadtest:ws -- --url ws://localhost:4000 --clients 50`
 
 #### Acceptance Criteria
-- [ ] Script exits 0 with p100 < 1000 ms locally
-- [ ] Reconnect assertions pass
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Script exits 0 with p100 < 1000 ms locally
+- [x] Reconnect assertions pass
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Remote clock skew
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 test: add 50-client WebSocket latency and reconnect script
 
----
+#### Completion Notes
+2026-12-23 — Load script passed locally with 50 clients, 440 live samples, five reconnects, p50 5 ms, p99 and max 23 ms, largest inter-client spread 6 ms.
 
+2026-12-23, Phase 3 — Formatting, lint, typecheck, web build and 53 tests passed (51 API, 2 shared, no web tests). Local 50-client run with 440 live samples and five reconnects had p50/p99/max of 5/23/23 ms and 6 ms maximum spread. At a 250 ms simulator interval the same check passed at 5/9/10 ms and 4 ms maximum spread. No sequence gaps or duplicates. Hosted verification remains pending.
+
+---
 ## Phase P4: Predictions and Leaderboard (M4)
 
 **Phase ID:** P4
@@ -1926,7 +1939,7 @@ Generate one commentary line per ball asynchronously from ball data only.
 - [ ] Worker consuming ball events with a bounded queue
 - [ ] Prompt includes only the ball row and minimal scoreboard context
 - [ ] Template fallback when LLM fails or exceeds timeout
-- [ ] Persist and broadcast {type:'commentary', seq, text}
+- [ ] Persist by seq and broadcast {type:'commentary', matchId, ballSeq, text, source}
 - [ ] Include commentary in balls API when available
 - [ ] Enqueue is non-blocking fire-and-forget after commit; worker has its own timeout and error boundary
 - [ ] Tests: hanging, erroring and garbage-output fake LLM leave ball ingestion cadence, scoreboard and broadcast latency unchanged
@@ -2329,7 +2342,7 @@ Requirement Reference: problem.md — M6a on the client
 Show AI commentary lines attached to balls as they arrive.
 
 #### Checklist
-- [ ] Handle {type:'commentary'} events and merge by seq
+- [ ] Handle {type:'commentary'} events and match ballSeq to ball seq
 - [ ] Show placeholder until commentary arrives
 - [ ] Backfill commentary from the balls API
 

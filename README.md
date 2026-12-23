@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Phase 2 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay and admin controls. The web app is a placeholder. WebSocket delivery is planned for Phase 3. See [docs/progress.md](docs/progress.md).
+> **Phase 3 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay and admin controls. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -51,7 +51,17 @@ npm test                 # API DB tests need `docker compose up -d`
 npm test -w apps/api
 npm run build
 ```
-Planned, **not yet available**: `npm run test:contract`, `npm run loadtest:ws`.
+### WebSocket verification (tested locally)
+With the API running, use a second terminal.
+
+```bash
+npm test -w apps/api -- ws
+npm run loadtest:ws -- --url ws://localhost:4000 --clients 50
+```
+
+The public, read-only endpoint is `ws://localhost:4000/ws?matchId=demo&since=0`. Reconnect with the last ball sequence received. Browser origins must appear in `CORS_ORIGINS`. The load test checks ordering, drops a random tenth of clients and verifies catch-up before measuring further live deliveries. Remote latency measurements require synchronized clocks.
+
+The contract suite (`npm run test:contract`) is planned for Phase 12.
 
 ## Build and Deployment (planned)
 Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
