@@ -1,0 +1,166 @@
+"use client";
+import { useEffect, useState } from "react";
+import { matchEventSchema } from "@krikbuzz/shared";
+import { api, matchInfo, type Match, ApiError } from "./api";
+import { getConfig } from "./config";
+import { attachLines, type Delivery, emptyFeed, feedReducer, socketUrl } from "./feedReducer";
+
+type Status = "loading" | "live" | "reconnecting" | "offline" | "error";
+interface View {
+  match?: Match;
+  balls: Delivery[];
+  status: Status;
+  error?: string;
+}
+export function useMatchFeed(id: string) {
+  const [view, setView] = useState<View>({ status: "loading", balls: [] });
+  const [version, restart] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    let feed = emptyFeed();
+    let match: Match | undefined;
+    let ws: WebSocket | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    const history = "/matches/" + encodeURIComponent(id) + "/balls?since=";
+    let lineTimer: ReturnType<typeof setTimeout> | undefined;
+    function checkLines(socket: WebSocket) {
+      if (lineTimer || socket !== ws || socket.readyState !== WebSocket.OPEN) return;
+      const missing = feed.balls.slice(-60).find((b) => !b.commentary);
+      if (!missing) return;
+      lineTimer = setTimeout(async () => {
+        try {
+          if (socket !== ws || !feed.balls.some((b) => b.seq === missing.seq && !b.commentary))
+            return;
+          const { balls } = await api<{ balls: Delivery[] }>(
+            history + (missing.seq - 1) + "&limit=60",
+            { signal },
+          );
+          if (socket !== ws || socket.readyState !== WebSocket.OPEN || signal.aborted) return;
+          const lines = balls.flatMap((b) =>
+            b.commentary ? [[b.seq, b.commentary] as const] : [],
+          );
+          if (lines.length) {
+            feed = attachLines(feed, new Map(lines));
+            show("live");
+          }
+        } catch {
+          // Retry missing lines independently of ball delivery.
+        } finally {
+          lineTimer = undefined;
+          if (ws && !signal.aborted) checkLines(ws);
+        }
+      }, 3000);
+    }
+    let generation = 0;
+    function show(status: Status, error?: string) {
+      if (!signal.aborted) setView({ match, balls: feed.balls, status, error });
+    }
+    function retry() {
+      if (signal.aborted) return;
+      clearTimeout(timer);
+      show(navigator.onLine ? "reconnecting" : "offline");
+      if (navigator.onLine) timer = setTimeout(connect, Math.min(30000, 500 * 2 ** attempts++));
+    }
+    async function connect() {
+      const current = ++generation;
+      clearTimeout(timer);
+      ws?.close();
+      if (!navigator.onLine) {
+        show("offline");
+        return;
+      }
+      try {
+        if (!match) {
+          show("loading");
+          const info = await matchInfo(id, signal);
+          if (current !== generation || signal.aborted) return;
+
+          // Bound memory even after many loops of the demo match.
+          let initial = emptyFeed();
+          let more = true;
+          while (more) {
+            const page = await api<{ balls: Delivery[]; nextSince: number | null }>(
+              history + initial.cursor + "&limit=1000",
+              { signal },
+            );
+            if (current !== generation || signal.aborted) return;
+            initial = feedReducer(initial, page.balls);
+            if (initial.pending.size) throw Error("Incomplete delivery history");
+            more = page.nextSince != null;
+          }
+          match = info.match;
+          feed = initial;
+          if ((feed.balls.at(-1)?.cycle ?? 0) < info.scoreboard.cycle) feed.balls = [];
+        }
+        const socket = new WebSocket(socketUrl(getConfig().wsUrl, id, feed.cursor));
+        ws = socket;
+        socket.onopen = () => {
+          if (current === generation) {
+            show("live");
+            checkLines(socket);
+          }
+        };
+        socket.onmessage = ({ data }) => {
+          if (current !== generation || signal.aborted) return;
+          try {
+            const event = matchEventSchema.parse(JSON.parse(data));
+            if (event.matchId !== id) return;
+            if (event.type === "commentary") {
+              feed = attachLines(
+                feed,
+                new Map([[event.ballSeq, { text: event.text, source: event.source }]]),
+              );
+              show("live");
+              return;
+            }
+            if (event.type !== "ball") return;
+            feed = feedReducer(feed, [event]);
+            if (feed.pending.size) {
+              socket.close();
+              return;
+            }
+            attempts = 0;
+            checkLines(socket);
+            show("live");
+          } catch {
+            socket.close();
+          }
+        };
+        socket.onclose = () => {
+          if (current === generation) retry();
+        };
+      } catch (error) {
+        if (signal.aborted || current !== generation) return;
+        if (feed.cursor) {
+          retry();
+          return;
+        }
+        match = undefined;
+        show(
+          "error",
+          error instanceof ApiError ? error.message : "Unable to reach the match server.",
+        );
+      }
+    }
+    function offline() {
+      generation++;
+      clearTimeout(timer);
+      ws?.close();
+      show("offline");
+    }
+    window.addEventListener("online", connect);
+    window.addEventListener("offline", offline);
+    void connect();
+    return () => {
+      controller.abort();
+      clearTimeout(lineTimer);
+      clearTimeout(timer);
+      ws?.close();
+      window.removeEventListener("online", connect);
+      window.removeEventListener("offline", offline);
+    };
+  }, [id, version]);
+  return { ...view, retry: () => restart((v) => v + 1) };
+}

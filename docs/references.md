@@ -65,7 +65,7 @@ Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt]
 Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, ws 8.23.4 and @types/ws 8.18.2 (added 2026-12-23), tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 6; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 7; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -75,6 +75,8 @@ Files marked **(exists)** are in the repo as of the end of Phase 6; all others a
 | `apps/api/src/db/pool.ts`, `db/migrate.ts` (exists) | pg pool; SQL migration runner |
 | `apps/api/test/helpers/db.ts` (exists) | Isolated test schema helper |
 | `apps/web/src/lib/config.ts` (exists) | Public API/WS URLs |
+| `apps/web/src/lib/{api,auth,feedReducer,useMatchFeed}.*` (exists) | HTTP, sessions, ordered feed and reconnect |
+| `apps/web/src/app/*`, `apps/web/src/components/*` (exists) | App shell, auth screens, matches, scoreboard and feed |
 | `apps/api/src/modules/auth/*`, `modules/users/*` (exists) | Signup, login, admin seed, `/api/me`, user repository |
 | `apps/api/src/plugins/auth.ts`, `cors.ts`, `errors.ts` (exists) | Guards; CORS and security headers; error format |
 | `apps/api/src/modules/simulator/engine.ts` (exists) | Pure ball generation |
@@ -99,7 +101,6 @@ Planned files:
 | File | Responsibility |
 |---|---|
 | `apps/api/src/modules/summary/*` | AI features |
-| `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
 
 ## Requirement to Implementation Reference
 See the traceability table in [plan.md §12](plan.md) and task IDs in [implementation_plan.md](implementation_plan.md).

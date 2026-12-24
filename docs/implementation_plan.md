@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P6 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P7 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -19,7 +19,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Completed |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Completed |
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Completed |
-| P7 | Web Client Core (M7) | M7, M3(client) | Pending |
+| P7 | Web Client Core (M7) | M7, M3(client) | Completed |
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Pending |
 | P9 | Horizontal Scale with Redis (G1) | G1 | Pending |
 | P10 | AI Innings Summary (G2) | G2 | Pending |
@@ -1948,7 +1948,7 @@ Grounded one-line commentary per ball without blocking the feed, and data-ground
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add AI commentary and Ask the match`
 
@@ -2177,7 +2177,7 @@ feat(api): add Ask the match endpoint
 ## Phase P7: Web Client Core (M7)
 
 **Phase ID:** P7
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P6 complete
 
 ### Objective
@@ -2203,26 +2203,26 @@ Mobile-first client with auth, live scoreboard, ball feed and robust reconnect.
 - `Manual test at 360 px width`
 
 ### Phase Acceptance Criteria
-- [ ] Scoreboard updates live without refresh
-- [ ] Reconnect shows no missed balls
-- [ ] Loading, empty and error states present
+- [x] Scoreboard updates live without refresh
+- [x] Reconnect shows no missed balls
+- [x] Loading, empty and error states present
 
 ### Potential Blockers
 - SSR vs client-only rendering for socket data
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(web): add live match centre core`
 
 ### Task 7.1: API client, auth state and live-socket hook
 
-Status: Pending
+Status: Completed
 Dependencies: 6.4
 Requirement Reference: problem.md — Web client; M3 reconnect
 
@@ -2230,17 +2230,17 @@ Requirement Reference: problem.md — Web client; M3 reconnect
 Typed fetch wrapper, session storage and a useMatchFeed hook handling reconnect.
 
 #### Checklist
-- [ ] Typed API client with bearer token and error mapping
-- [ ] Auth context with token persistence
-- [ ] useMatchFeed(matchId): REST backfill, WS connect with since=lastSeq, exponential backoff reconnect, dedupe by seq
-- [ ] Connection status (live, reconnecting, offline)
-- [ ] Unit tests for the reducer and dedupe logic
+- [x] Typed API client with bearer token and error mapping
+- [x] Auth context with token persistence
+- [x] useMatchFeed(matchId): REST backfill, WS connect with since=lastSeq, exponential backoff reconnect, dedupe by seq
+- [x] Connection status (live, reconnecting, offline)
+- [x] Unit tests for the reducer and dedupe logic
 
 #### Files to Create or Modify
-- apps/web/src/lib/api.ts (planned)
-- apps/web/src/lib/auth.tsx (planned)
-- apps/web/src/lib/useMatchFeed.ts (planned)
-- apps/web/src/lib/feedReducer.test.ts (planned)
+- apps/web/src/lib/api.ts
+- apps/web/src/lib/auth.tsx
+- apps/web/src/lib/useMatchFeed.ts
+- apps/web/src/lib/feedReducer.test.ts
 
 #### Reference Files
 - problem.md — problem.md — Web client; M3 reconnect
@@ -2255,26 +2255,29 @@ Keep state in a reducer keyed by seq; scoreboard derived using shared computeSco
 `npm test -w apps/web`
 
 #### Acceptance Criteria
-- [ ] Out-of-order or duplicate balls handled
-- [ ] Reconnect passes last seq
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Out-of-order or duplicate balls handled
+- [x] Reconnect passes last seq
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Token storage choice (localStorage XSS risk), see ADR-004
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add API client, auth state and live feed hook
 
+#### Completion Notes
+2026-12-24 — Feed reducer and contiguous reconnect cursor tests plus web typecheck passed.
+
 ### Task 7.2: App shell and auth screens
 
-Status: Pending
+Status: Completed
 Dependencies: 7.1
 Requirement Reference: problem.md — M7; M1
 
@@ -2282,16 +2285,16 @@ Requirement Reference: problem.md — M7; M1
 Layout, navigation, signup and login screens.
 
 #### Checklist
-- [ ] Mobile-first layout and design tokens
-- [ ] Signup and login forms with validation and error display
-- [ ] Match list page
-- [ ] Logout
+- [x] Mobile-first layout and design tokens
+- [x] Signup and login forms with validation and error display
+- [x] Match list page
+- [x] Logout
 
 #### Files to Create or Modify
-- apps/web/src/app/(auth)/login/page.tsx (planned)
-- apps/web/src/app/(auth)/signup/page.tsx (planned)
-- apps/web/src/app/matches/page.tsx (planned)
-- apps/web/src/components/* (planned)
+- apps/web/src/app/(auth)/login/page.tsx
+- apps/web/src/app/(auth)/signup/page.tsx
+- apps/web/src/app/matches/page.tsx
+- apps/web/src/components/*
 
 #### Reference Files
 - problem.md — problem.md — M7; M1
@@ -2306,25 +2309,28 @@ Labelled inputs, visible focus, 44 px touch targets.
 `npm run build -w apps/web; manual flow`
 
 #### Acceptance Criteria
-- [ ] Signup then login then match list works against local API
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Signup then login then match list works against local API
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - CORS configuration
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add app shell and auth screens
 
+#### Completion Notes
+2026-12-24 — Web build and 360 px Chromium signup, session restore, logout, login and match list passed against the isolated API.
+
 ### Task 7.3: Live scoreboard and ball-by-ball feed
 
-Status: Pending
+Status: Completed
 Dependencies: 7.2
 Requirement Reference: problem.md — live scoreboard, ball-by-ball feed; M2
 
@@ -2332,15 +2338,15 @@ Requirement Reference: problem.md — live scoreboard, ball-by-ball feed; M2
 Render runs/wickets/overs/run rate and the live feed.
 
 #### Checklist
-- [ ] Scoreboard component (score, overs, run rate, current batters/bowler)
-- [ ] Feed list with newest first and over separators
-- [ ] Skeleton loading, empty state, error with retry
-- [ ] Connection indicator
+- [x] Scoreboard component (score, overs, run rate, current batters/bowler)
+- [x] Feed list with newest first and over separators
+- [x] Skeleton loading, empty state, error with retry
+- [x] Connection indicator
 
 #### Files to Create or Modify
-- apps/web/src/app/matches/[id]/page.tsx (planned)
-- apps/web/src/components/Scoreboard.tsx (planned)
-- apps/web/src/components/BallFeed.tsx (planned)
+- apps/web/src/app/matches/[id]/page.tsx
+- apps/web/src/components/Scoreboard.tsx
+- apps/web/src/components/BallFeed.tsx
 
 #### Reference Files
 - problem.md — problem.md — live scoreboard, ball-by-ball feed; M2
@@ -2355,25 +2361,28 @@ Avoid re-rendering the full list per ball; cap rendered items with windowing or 
 `Manual: open demo match, watch updates; compare to API`
 
 #### Acceptance Criteria
-- [ ] Displayed score equals API scoreboard after every ball
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Displayed score equals API scoreboard after every ball
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Performance on low-end phones
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add live scoreboard and ball feed
 
+#### Completion Notes
+2026-12-24 — Compared Chromium scores with the API on three successive deliveries and verified offline recovery from seq 161. Checked desktop and 360 px layouts.
+
 ### Task 7.4: Commentary in feed
 
-Status: Pending
+Status: Completed
 Dependencies: 7.3
 Requirement Reference: problem.md — M6a on the client
 
@@ -2381,13 +2390,13 @@ Requirement Reference: problem.md — M6a on the client
 Show AI commentary lines attached to balls as they arrive.
 
 #### Checklist
-- [ ] Handle {type:'commentary'} events and match ballSeq to ball seq
-- [ ] Show placeholder until commentary arrives
-- [ ] Backfill commentary from the balls API
+- [x] Handle {type:'commentary'} events and match ballSeq to ball seq
+- [x] Show placeholder until commentary arrives
+- [x] Backfill commentary from the balls API
 
 #### Files to Create or Modify
-- apps/web/src/lib/feedReducer.ts (planned)
-- apps/web/src/components/BallFeed.tsx (planned)
+- apps/web/src/lib/feedReducer.ts
+- apps/web/src/components/BallFeed.tsx
 
 #### Reference Files
 - problem.md — problem.md — M6a on the client
@@ -2402,21 +2411,24 @@ Commentary must never delay rendering of the ball itself.
 `npm test -w apps/web; manual check`
 
 #### Acceptance Criteria
-- [ ] Ball shows immediately; commentary fills in later
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Ball shows immediately; commentary fills in later
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): show AI commentary in ball feed
+
+#### Completion Notes
+2026-12-24 — Three reducer tests and Chromium checks passed for pending, live, restored and missed commentary.
 
 ---
 

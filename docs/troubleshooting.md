@@ -94,3 +94,6 @@ On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for it
 ### Local PostgreSQL tests
 On 2026-12-24, sandboxed connections to both loopback addresses on port 5432 failed with EPERM. The same tests passed with approved local socket access after starting the Compose postgres service.
 The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standalone TypeScript succeeded and the approved build passed unchanged.
+
+### Web match metadata
+The match detail response returns the cycle in scoreboard.cycle. The public match metadata omits the internal last_seq cursor. The client obtains its reconnect cursor from the last contiguous ball. Chromium verified a reconnect using since=22 and subsequent catch-up.

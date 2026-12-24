@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P6 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P7 exist, including auth, match storage, simulation, scoreboards, HTTP replay, a single-instance WebSocket hub and the responsive live match client. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -71,9 +71,12 @@ docker-compose.yml  docker-compose.scale.yml  .env.example
 
 ## Frontend Architecture
 - Next.js App Router; match page is a client component (socket data is client-only).
-- Mobile-first CSS, single column; panels (Scoreboard, Feed, Predictions, Leaderboard, Chat, Ask) become tabs on small screens and a grid on desktop.
-- `useMatchFeed(matchId)`: loads `GET balls?since=0` (or cached lastSeq), opens `WS /ws?matchId&since=lastSeq`, reducer keyed by seq (dedupe, ordered), exponential backoff reconnect using latest seq.
-- Every list/panel has loading, empty and error states. Chat and Ask render plain text only.
+- The web client opens the demo match at `/matches/demo`. On small screens it switches between Ball by ball and Scorecard. Desktop places them side by side. Engagement UI is planned for P8.
+- `useMatchFeed(matchId)`: loads `GET balls?since=0`, opens `WS /ws?matchId&since=lastSeq`, reducer keyed by seq (dedupe, ordered), exponential backoff reconnect using latest seq.
+- Initial history uses 1,000-delivery pages. Only the current cycle is retained. The feed shows the latest 60 balls of the active innings. Commentary is keyed by ballSeq. Missing lines are checked against REST after three seconds.
+- The shared scoreboard supplies player figures. Only batters already observed on strike appear, as the feed does not identify an unseen non-striker. Demo team names follow the seeded match title and home-first batting order.
+- The browser restores the token from localStorage using GET /api/me per ADR-004. Only the public API and WebSocket URLs are exposed in the client bundle.
+- Lists and match pages include loading, empty and error states. Phase 8 will render chat and Ask as plain text.
 
 ## Backend Architecture
 Layered per module: `routes` (HTTP + zod) → `service` (rules) → `repo` (SQL). `buildApp()` assembles plugins and modules and takes injectable dependencies (db, bus, llm, clock) so tests can substitute fakes.
