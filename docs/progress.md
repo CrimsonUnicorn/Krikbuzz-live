@@ -3,15 +3,17 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 5 complete and verified. Awaiting approval for Phase 6.
-- **Current phase:** P5 complete (next P6)
-- **Current task:** None. Next is 6.1, the commentary pipeline.
+- **Stage:** Phase 6 complete and verified. Awaiting approval for Phase 7.
+- **Current phase:** P6 complete (next P7)
+- **Current task:** None. Next is 7.1, API client, auth state and live-socket hook.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Last Git commit:** 41b2de1 — feat(api): add predictions, scoring and leaderboard
-- **Next recommended action:** Review Phase 5 and approve Phase 6.
+- **Last Git commit:** 2b99167 — feat(api): add fan chat with rate limit and moderation
+- **Next recommended action:** Review Phase 6 and approve Phase 7.
 
 ## Last Session Summary
-2026-12-24 — Phase 5 complete locally, uncommitted. The pre-existing lockfile edits remain separate. Ran all 67 tests, lint, typecheck, formatting and web build successfully. Groq tested offline with doubles only. The gitignored .env uses local rules without a Groq key.
+2026-12-24 — Phase 6 verified, uncommitted. 70 API and four shared tests, formatting, lint, typecheck and web build passed. Local 50-client test with a hanging model passed with 26 ms maximum latency. Live Groq and hosted tests remain unverified. Existing package-lock.json changes remain separate.
+
+2026-12-24 — Phase 5 committed locally as 2b99167. The pre-existing lockfile edits remain separate. Ran all 67 tests, lint, typecheck, formatting and web build successfully. Groq tested offline with doubles only. The gitignored .env uses local rules without a Groq key.
 
 2026-12-24 — Phase 4 added migration 004, shared bucket rules, fan prediction routes, scoring recovery, leaderboard REST and WebSocket updates. All 58 tests, lint, typecheck, formatting and build passed. Local PostgreSQL is running.
 
@@ -26,6 +28,8 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 6 added migration 006, commentary and Ask modules, and four API test files. Updated app wiring, LLM deadlines, HTTP ball history, chat and leaderboard tests, README and docs.
+
 Phase 5 added 005_chat.sql, chat routes, moderation, rate limiter, Groq gateway, fake client and five API test files. Updated app.ts, README and docs.
 
 Phase 3 added API realtime server, hub, replay, fanout, shared event schemas, WS test helpers and suites, and scripts/loadtest-ws.mjs. Updated app.ts, workspace manifests, lockfile, README and docs.
@@ -35,6 +39,14 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 6.4 — Authenticated Ask verified for stored answers, refusals, validation, timeouts and both 429 cases. Migration rerun was clean.
+
+- 6.3 — Golden questions, model failure handling and number checks passed with API typecheck.
+
+- 6.2 — Stats fixture and typecheck passed across all nine queries, ties, extras, run-outs, both innings and cycle resets.
+
+- 6.1 — Migration 006, API typecheck and five tests passed covering delayed, invalid and failed completions, backlog recovery, history and interleaved WebSocket events.
 
 - 5.5 — Two real clients received accepted chat and ordered balls. Nine Phase 5 tests passed including 422, quota and provider failures.
 
@@ -84,7 +96,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P3 | Realtime WebSocket Hub (M3) | 4 | 4 | Completed |
 | P4 | Predictions and Leaderboard (M4) | 4 | 4 | Completed |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | 5 | 5 | Completed |
-| P6 | AI Commentary and Ask the Match (M6) | 4 | 0 | Pending |
+| P6 | AI Commentary and Ask the Match (M6) | 4 | 4 | Completed |
 | P7 | Web Client Core (M7) | 4 | 0 | Pending |
 | P8 | Web Engagement Features and Accessibility (M7) | 5 | 0 | Pending |
 | P9 | Horizontal Scale with Redis (G1) | 4 | 0 | Pending |
@@ -126,10 +138,10 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P5 | 5.3 | LLM gateway (Groq) with test double | 0.4 | Completed |
 | P5 | 5.4 | Moderation service and 422 integration | 5.2, 5.3 | Completed |
 | P5 | 5.5 | Chat integration tests | 5.4 | Completed |
-| P6 | 6.1 | Commentary pipeline | 5.3, 3.3 | Pending |
-| P6 | 6.2 | Match statistics query catalog | 2.6 | Pending |
-| P6 | 6.3 | Intent routing and grounded answer composition | 6.2, 5.3 | Pending |
-| P6 | 6.4 | Ask endpoint | 6.3, 1.3 | Pending |
+| P6 | 6.1 | Commentary pipeline | 5.3, 3.3 | Completed |
+| P6 | 6.2 | Match statistics query catalog | 2.6 | Completed |
+| P6 | 6.3 | Intent routing and grounded answer composition | 6.2, 5.3 | Completed |
+| P6 | 6.4 | Ask endpoint | 6.3, 1.3 | Completed |
 | P7 | 7.1 | API client, auth state and live-socket hook | 6.4 | Pending |
 | P7 | 7.2 | App shell and auth screens | 7.1 | Pending |
 | P7 | 7.3 | Live scoreboard and ball-by-ball feed | 7.2 | Pending |
@@ -156,7 +168,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5); see Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6); see Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P6-P13 (28 tasks), starting with 6.1.
+Phases P7-P13 (24 tasks), starting with 7.1.

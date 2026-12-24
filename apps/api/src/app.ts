@@ -1,3 +1,5 @@
+import { askRoutes } from "./modules/ask/routes";
+import { commentaryWorker } from "./modules/commentary/worker";
 import type { LlmClient } from "./modules/llm/client";
 import { groqClient } from "./modules/llm/groq";
 import { memoryLimiter } from "./modules/ratelimit/limiter";
@@ -43,15 +45,25 @@ export function buildApp(
     app.log.error(error),
   );
   const hub = attachWebSocket(app, db, config.corsOrigins, runner.bus);
+  const client =
+    llm ??
+    (config.groqApiKey && config.groqModel
+      ? groqClient(config.groqApiKey, config.groqModel)
+      : undefined);
+  const commentary = commentaryWorker(db, runner.id, runner.bus, hub, client, (error) =>
+    app.log.error(error),
+  );
+  app.register(askRoutes, {
+    prefix: "/api",
+    db,
+    llm: client,
+    limiter: memoryLimiter(config.askRateLimit, now),
+  });
   app.register(chatRoutes, {
     prefix: "/api",
     db,
     hub,
-    llm:
-      llm ??
-      (config.groqApiKey && config.groqModel
-        ? groqClient(config.groqApiKey, config.groqModel)
-        : undefined),
+    llm: client,
     limiter: memoryLimiter(config.chatRateLimit, now),
   });
   const stopScorer = startScorer(
@@ -71,10 +83,12 @@ export function buildApp(
   app.addHook("preClose", async () => {
     await runner.stop();
     await stopScorer();
+    await commentary.stop();
   });
   app.addHook("onListen", async () => {
     await settle(db);
     runner.start();
+    await commentary.recover();
   });
   app.register(simulateRoutes, { prefix: "/api", db, runner });
   return app;

@@ -24,7 +24,15 @@ it("counts blocked attempts and interleaves only accepted chat with ordered ball
     ok,
     ok,
   ]);
-  const app = buildApp({ config: testConfig(), db: db.pool, now: () => time, llm });
+  const app = buildApp({
+    config: testConfig(),
+    db: db.pool,
+    now: () => time,
+    llm: {
+      complete: (input) =>
+        input.json ? llm.complete(input) : Promise.resolve("invalid commentary"),
+    },
+  });
   try {
     const base = await app.listen({ host: "127.0.0.1", port: 0 });
     const a = await fan(app, db.pool, "Alice"),
@@ -86,7 +94,7 @@ it("counts blocked attempts and interleaves only accepted chat with ordered ball
       expect(feed.frames.filter((f) => f.type === "chat")).toEqual(
         messages.map((m: object) => ({ type: "chat", ...m })),
       );
-      expect(feed.frames.map((f) => f.type)).toEqual([
+      expect(feed.frames.filter((f) => f.type !== "commentary").map((f) => f.type)).toEqual([
         "ball",
         "chat",
         "chat",

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P5 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P6 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -18,7 +18,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P3 | Realtime WebSocket Hub (M3) | M3, C4 | Completed |
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Completed |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Completed |
-| P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Pending |
+| P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Completed |
 | P7 | Web Client Core (M7) | M7, M3(client) | Pending |
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Pending |
 | P9 | Horizontal Scale with Redis (G1) | G1 | Pending |
@@ -1633,7 +1633,7 @@ Realtime per-match chat with 5 messages per 10 s per fan and LLM moderation retu
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add fan chat with rate limit and moderation`
 
@@ -1912,7 +1912,7 @@ test(api): add chat end-to-end tests
 ## Phase P6: AI Commentary and Ask the Match (M6)
 
 **Phase ID:** P6
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P5 complete (LLM gateway)
 
 ### Objective
@@ -1934,27 +1934,27 @@ Grounded one-line commentary per ball without blocking the feed, and data-ground
 - `npm test -w apps/api -- commentary ask`
 
 ### Phase Acceptance Criteria
-- [ ] Ball broadcast latency unaffected by LLM latency
-- [ ] Answers contain only numbers from queried data
-- [ ] Unanswerable questions refused
+- [x] Ball broadcast latency unaffected by LLM latency
+- [x] Answers contain only numbers from queried data
+- [x] Unanswerable questions refused
 
 ### Potential Blockers
 - Hallucinated numbers
 - LLM cost and rate limits at one ball per 3 s
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add AI commentary and Ask the match`
 
 ### Task 6.1: Commentary pipeline
 
-Status: Pending
+Status: Completed
 Dependencies: 5.3, 3.3
 Requirement Reference: problem.md — M6a
 
@@ -1962,20 +1962,20 @@ Requirement Reference: problem.md — M6a
 Generate one commentary line per ball asynchronously from ball data only.
 
 #### Checklist
-- [ ] Migration ball_commentary(match_id, seq, text, source)
-- [ ] Worker consuming ball events with a bounded queue
-- [ ] Prompt includes only the ball row and minimal scoreboard context
-- [ ] Template fallback when LLM fails or exceeds timeout
-- [ ] Persist by seq and broadcast {type:'commentary', matchId, ballSeq, text, source}
-- [ ] Include commentary in balls API when available
-- [ ] Enqueue is non-blocking fire-and-forget after commit; worker has its own timeout and error boundary
-- [ ] Tests: hanging, erroring and garbage-output fake LLM leave ball ingestion cadence, scoreboard and broadcast latency unchanged
+- [x] Migration ball_commentary(match_id, seq, text, source)
+- [x] Worker consuming ball events with a bounded queue
+- [x] Prompt includes only the ball row and minimal scoreboard context
+- [x] Template fallback when LLM fails or exceeds timeout
+- [x] Persist by seq and broadcast {type:'commentary', matchId, ballSeq, text, source}
+- [x] Include commentary in balls API when available
+- [x] Enqueue is non-blocking fire-and-forget after commit; worker has its own timeout and error boundary
+- [x] Tests: hanging, erroring and garbage-output fake LLM leave ball ingestion cadence, scoreboard and broadcast latency unchanged
 
 #### Files to Create or Modify
-- apps/api/migrations/006_commentary.sql (planned)
-- apps/api/src/modules/commentary/worker.ts (planned)
-- apps/api/src/modules/commentary/prompt.ts (planned)
-- apps/api/test/commentary.test.ts (planned)
+- apps/api/migrations/006_commentary.sql
+- apps/api/src/modules/commentary/worker.ts
+- apps/api/src/modules/commentary/prompt.ts
+- apps/api/test/commentary.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M6a
@@ -1991,27 +1991,30 @@ Never await commentary on the ball broadcast path. Drop oldest when the queue is
 `npm test -w apps/api -- commentary`
 
 #### Acceptance Criteria
-- [ ] Ball WS latency unchanged with a slow fake LLM
-- [ ] Every ball eventually has commentary (LLM or template)
-- [ ] Commentary never mentions facts absent from input
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Ball WS latency unchanged with a slow fake LLM
+- [x] Every ball eventually has commentary (LLM or template)
+- [x] Commentary never mentions facts absent from input
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Rate limits requiring batching or fallback
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add non-blocking AI ball commentary
 
+#### Completion Notes
+2026-12-24 — Migration 006, API typecheck and five tests passed covering delayed, invalid and failed completions, backlog recovery, history and interleaved WebSocket events.
+
 ### Task 6.2: Match statistics query catalog
 
-Status: Pending
+Status: Completed
 Dependencies: 2.6
 Requirement Reference: problem.md — M6b answers from stored data
 
@@ -2019,13 +2022,13 @@ Requirement Reference: problem.md — M6b answers from stored data
 Provide deterministic SQL/functions that answer supported question types.
 
 #### Checklist
-- [ ] Queries: current score, top scorer, top wicket-taker, most sixes/fours, current run rate, last wicket, partnership or over summary, boundaries count
-- [ ] Each returns structured data with scope (cycle/innings)
-- [ ] Unit tests against fixture balls
+- [x] Queries: current score, top scorer, top wicket-taker, most sixes/fours, current run rate, last wicket, partnership or over summary, boundaries count
+- [x] Each returns structured data with scope (cycle/innings)
+- [x] Unit tests against fixture balls
 
 #### Files to Create or Modify
-- apps/api/src/modules/ask/stats.ts (planned)
-- apps/api/test/stats.test.ts (planned)
+- apps/api/src/modules/ask/stats.ts
+- apps/api/test/stats.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M6b answers from stored data
@@ -2041,25 +2044,28 @@ Default scope: current cycle. Ties reported explicitly.
 `npm test -w apps/api -- stats`
 
 #### Acceptance Criteria
-- [ ] Fixture-based expected values match
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Fixture-based expected values match
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Supported question set may differ from tester questions
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add match statistics query catalog
 
+#### Completion Notes
+2026-12-24 — Stats fixture and typecheck passed across all nine queries, ties, extras, run-outs, both innings and cycle resets.
+
 ### Task 6.3: Intent routing and grounded answer composition
 
-Status: Pending
+Status: Completed
 Dependencies: 6.2, 5.3
 Requirement Reference: problem.md — M6b never invent a number; refuse unanswerable
 
@@ -2067,17 +2073,17 @@ Requirement Reference: problem.md — M6b never invent a number; refuse unanswer
 Map a question to a catalog query via the LLM, then phrase an answer using only the data returned.
 
 #### Checklist
-- [ ] LLM returns strict JSON {intent, params} from a closed enum or 'unsupported'
-- [ ] Execute the query; compose answer from data (LLM or template)
-- [ ] Post-check: every number in the answer appears in the data, else fall back to template
-- [ ] Refusal message for unsupported or empty data
-- [ ] Treat question as untrusted (prompt injection)
-- [ ] Failure tests: LLM timeout/error/invalid JSON gives template answer or refusal; an answer containing a number not in the data is rejected
+- [x] LLM returns strict JSON {intent, params} from a closed enum or 'unsupported'
+- [x] Execute the query; compose answer from data (LLM or template)
+- [x] Post-check: every number in the answer appears in the data, else fall back to template
+- [x] Refusal message for unsupported or empty data
+- [x] Treat question as untrusted (prompt injection)
+- [x] Failure tests: LLM timeout/error/invalid JSON gives template answer or refusal; an answer containing a number not in the data is rejected
 
 #### Files to Create or Modify
-- apps/api/src/modules/ask/router.ts (planned)
-- apps/api/src/modules/ask/compose.ts (planned)
-- apps/api/test/ask.test.ts (planned)
+- apps/api/src/modules/ask/router.ts
+- apps/api/src/modules/ask/compose.ts
+- apps/api/test/ask.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M6b never invent a number; refuse unanswerable
@@ -2092,27 +2098,30 @@ Keep a golden set of questions: answerable, unanswerable (weather, future, other
 `npm test -w apps/api -- ask`
 
 #### Acceptance Criteria
-- [ ] Golden answerable set correct
-- [ ] Unanswerable set refused
-- [ ] Numbers verified against data
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Golden answerable set correct
+- [x] Unanswerable set refused
+- [x] Numbers verified against data
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Fuzzy phrasing of questions; mitigated by template fallback
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add grounded intent routing and answer composition
 
+#### Completion Notes
+2026-12-24 — Golden questions, model failure handling and number checks passed with API typecheck.
+
 ### Task 6.4: Ask endpoint
 
-Status: Pending
+Status: Completed
 Dependencies: 6.3, 1.3
 Requirement Reference: problem.md — POST /api/matches/:id/ask {question} → {answer}
 
@@ -2120,14 +2129,14 @@ Requirement Reference: problem.md — POST /api/matches/:id/ask {question} → {
 Expose Ask the match with validation and abuse protection.
 
 #### Checklist
-- [ ] POST /api/matches/:id/ask {question} returns {answer}
-- [ ] Validate length, require a Bearer token (401 otherwise), apply per-user rate limit and global LLM concurrency cap (429 + Retry-After) per ADR-019
-- [ ] Timeout and graceful error
-- [ ] Integration tests via fake LLM
+- [x] POST /api/matches/:id/ask {question} returns {answer}
+- [x] Validate length, require a Bearer token (401 otherwise), apply per-user rate limit and global LLM concurrency cap (429 + Retry-After) per ADR-019
+- [x] Timeout and graceful error
+- [x] Integration tests via fake LLM
 
 #### Files to Create or Modify
-- apps/api/src/modules/ask/routes.ts (planned)
-- apps/api/test/ask.routes.test.ts (planned)
+- apps/api/src/modules/ask/routes.ts
+- apps/api/test/ask.routes.test.ts
 
 #### Reference Files
 - problem.md — problem.md — POST /api/matches/:id/ask {question} → {answer}
@@ -2142,23 +2151,26 @@ Refusals still return 200 with {answer}. Auth is required (user-confirmed, ADR-0
 `npm test -w apps/api -- ask.routes`
 
 #### Acceptance Criteria
-- [ ] Response shape {answer:string}
-- [ ] Auth and validation enforced
-- [ ] Requests beyond ASK_RATE_LIMIT_MAX within the window get 429
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Response shape {answer:string}
+- [x] Auth and validation enforced
+- [x] Requests beyond ASK_RATE_LIMIT_MAX within the window get 429
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Contract tests might call ask without a token (user decision: auth required; see Q-07)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add Ask the match endpoint
+
+#### Completion Notes
+2026-12-24 — Authenticated Ask verified for stored answers, refusals, validation, timeouts and both 429 cases. Migration rerun was clean.
 
 ---
 

@@ -47,7 +47,9 @@ SELECT id,'demo',1,1,2,'0-5',3,now() FROM users WHERE role='fan'`);
       const res = await command("step");
       if (res.json().ball.legalBallsInOver === 6) break;
     }
-    await vi.waitFor(() => expect(frames.at(-1)?.type).toBe("leaderboard"));
+    await vi.waitFor(() =>
+      expect(frames.find((f) => f.type === "leaderboard")?.type).toBe("leaderboard"),
+    );
     const board = await get();
     expect(board[0]).toMatchObject({
       rank: 1,
@@ -56,7 +58,7 @@ SELECT id,'demo',1,1,2,'0-5',3,now() FROM users WHERE role='fan'`);
       points: expect.any(Number),
     });
     expect(board[0].points).toBeGreaterThan(3);
-    expect(frames.at(-1)).toEqual({
+    expect(frames.find((f) => f.type === "leaderboard")).toEqual({
       type: "leaderboard",
       matchId: "demo",
       top: board.map(({ rank, userId, name, points }: Record<string, unknown>) => ({

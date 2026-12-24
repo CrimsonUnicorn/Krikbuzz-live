@@ -38,12 +38,23 @@ async function summaries(db: Pool, id?: string) {
   );
 }
 
+async function history(db: Pool, id: string, since: number, limit: number, through: number) {
+  const balls = await listSince(db, id, since, limit, undefined, through);
+  if (!balls.length) return balls;
+  const { rows } = await db.query<{ seq: number; text: string; source: string }>(
+    "SELECT seq,text,source FROM ball_commentary WHERE match_id=$1 AND seq>$2 AND seq<=$3",
+    [id, since, balls.at(-1)!.seq],
+  );
+  const lines = new Map(rows.map(({ seq, ...line }) => [seq, line]));
+  return balls.map((ball) => ({ ...ball, commentary: lines.get(ball.seq) }));
+}
+
 // Stream bounded batches up to a fixed high-water mark, even while the simulator advances.
 async function* replay(db: Pool, id: string, since: number, through: number) {
   yield '{"balls":[';
   let separator = "";
   while (since < through) {
-    const batch = await listSince(db, id, since, 1000, undefined, through);
+    const batch = await history(db, id, since, 1000, through);
     if (!batch.length) throw new Error("Missing replay deliveries");
     yield separator + batch.map((b) => JSON.stringify(b)).join(",");
     separator = ",";
@@ -65,7 +76,7 @@ export async function matchRoutes(app: FastifyInstance, { db }: { db: Pool }) {
     const through = await getLatestSeq(db, id);
     if (through === undefined) throw unknownMatch();
     if (limit) {
-      const balls = await listSince(db, id, since, limit, undefined, through);
+      const balls = await history(db, id, since, limit, through);
       const last = balls.at(-1)?.seq;
       return { balls, nextSince: last && last < through ? last : null };
     }

@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Phase 5 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions, a live leaderboard and fan chat. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
+> **Phase 6 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions, a live leaderboard, fan chat, commentary and Ask the match. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -14,7 +14,7 @@ A real-time, mobile-first live cricket match centre with AI commentary, predicti
 TypeScript, Next.js (Vercel), Node.js + Fastify, `ws`, PostgreSQL, Redis (G1), Groq LLM, Vitest, Docker.
 
 ## Prerequisites
-Node.js >= 20 (developed on 24), npm, Docker with Compose (for Postgres and Redis). Set GROQ_API_KEY and GROQ_MODEL in .env for AI moderation. Without credentials or during a provider failure, local rules alone screen chat and may miss subtle abuse.
+Node.js >= 20 (developed on 24), npm, Docker with Compose (for Postgres and Redis). Set GROQ_API_KEY and GROQ_MODEL in .env for AI moderation, commentary and question routing. Without credentials or during a provider failure, local rules alone screen chat and may miss subtle abuse.
 
 ## Installation (tested)
 ```bash
@@ -57,6 +57,15 @@ Fans can post predictions for the next over and read their current picks. The pu
 ```bash
 npm test -w apps/api -- predictions leaderboard scorer
 npm test -w apps/api -- chat ratelimit moderation llm
+```
+
+### Commentary and Ask (tested locally with fake model responses)
+Each commentary frame references a ball by `ballSeq`. HTTP ball history includes `commentary` with `text` and `source` once saved. If Groq is unavailable, delivery templates and local question patterns work without credentials.
+
+Send a bearer token and `{"question":"Who is the top scorer?"}` to `POST /api/matches/demo/ask`. The endpoint accepts up to 500 characters and defaults to 10 requests per user per minute. Unsupported questions receive a refusal in the same `{answer}` format.
+
+```bash
+npm test -w apps/api -- commentary ask stats
 ```
 
 ### WebSocket verification (tested locally)
