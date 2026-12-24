@@ -170,3 +170,7 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - The public socket defaults to `since=0`, matching the HTTP replay endpoint. A future cursor waits for a larger sequence. Clients should reconnect using their last processed delivery.
 - Follow ADR-015 by reserving `seq` for balls. Commentary references its delivery with `ballSeq`. The database key remains `seq`.
 - Terminate a stalled connection when its pending replay queue or socket backlog exceeds 1 MiB. PostgreSQL remains the durable replay source. One process handles fan-out until P9.
+
+## ADR-025: Prediction settlement and ranking
+- Only fans can submit picks and read personal history. Each completed over has six legal deliveries. An unfinished over at innings end is void along with any unplayed over. A separate voided_at timestamp distinguishes those picks from pending and zero-point scores.
+- Rank the top 100 by cumulative points, with UUID ascending for stable ties. Count only scored predictions and treat ten points as correct.

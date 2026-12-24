@@ -90,3 +90,7 @@ Entries under Resolved were encountered during implementation. The rest are **Po
 
 ### TS-004: Restricted development shell denies local socket access
 On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for its IPC pipe. Running Compose, migrations and database checks in the approved environment with local socket access resolved both errors. Migration rerun and all DB tests passed.
+
+### Local PostgreSQL tests
+On 2026-12-24, sandboxed connections to both loopback addresses on port 5432 failed with EPERM. The same tests passed with approved local socket access after starting the Compose postgres service.
+The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standalone TypeScript succeeded and the approved build passed unchanged.

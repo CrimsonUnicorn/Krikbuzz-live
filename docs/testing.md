@@ -84,6 +84,7 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 
 - **2026-12-23, Phase 2** — Format check, lint, typecheck, web build and 49 tests passed (47 API, 2 shared, no web tests). Migration rerun applied nothing. Default timer gaps measured 2.86 and 2.90 seconds locally. Accelerated live HTTP smoke at 25 ms reached cycle 2, returned seq 1–265 in order and started at 101 for since=100.
 
+- 2026-12-24, Phase 4 — 54 API and four shared tests passed, including lock contention, recovery and leaderboard delivery. Formatting, lint, typecheck and web build passed.
 - 2026-12-23, Phase 3 — Formatting, lint, typecheck, web build and 53 tests passed (51 API, 2 shared, no web tests). Local 50-client run with 440 live samples and five reconnects had p50/p99/max of 5/23/23 ms and 6 ms maximum spread. At a 250 ms simulator interval the same check passed at 5/9/10 ms and 4 ms maximum spread. No sequence gaps or duplicates. Hosted verification remains pending.
 
 ## Definition of Done

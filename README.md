@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Phase 3 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay and admin controls. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
+> **Phase 4 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions and a live leaderboard. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.

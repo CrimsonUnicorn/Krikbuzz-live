@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P3 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P4 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -126,7 +126,8 @@ erDiagram
     int over
     text bucket
     int points
-    timestamptz scored_at }
+    timestamptz scored_at
+    timestamptz voided_at }
   chat_messages { uuid id PK
     text match_id
     uuid user_id
@@ -223,7 +224,7 @@ sequenceDiagram
 ### Replay on connect/reconnect
 The public endpoint accepts a non-negative safe integer `since` (default 0). A future cursor suppresses deliveries through that sequence. The hub subscribes before reading the latest committed sequence, replays through that snapshot in batches of 250, then flushes overlapping live events with duplicate suppression. A gap closes the socket with 1011 so the client can reconnect from its last received sequence.
 
-Only `/ws` accepts upgrades. A supplied Origin must be on the API allow-list (403 otherwise). Unknown matches, invalid parameters and client messages close with 1008. Incoming messages are capped at 1 KiB. Ping checks run every 30 seconds. A missing pong or more than 1 MiB of pending live frames or socket backlog triggers termination. Hub metrics count current connections and queued sends. Shared schemas cover future event types, with only ball production active in P3.
+Only `/ws` accepts upgrades. A supplied Origin must be on the API allow-list (403 otherwise). Unknown matches, invalid parameters and client messages close with 1008. Incoming messages are capped at 1 KiB. Ping checks run every 30 seconds. A missing pong or more than 1 MiB of pending live frames or socket backlog triggers termination. Hub metrics count current connections and queued sends. Shared schemas cover future event types, with ball and leaderboard events active in P4.
 
 ```mermaid
 sequenceDiagram
@@ -239,6 +240,8 @@ sequenceDiagram
 ```
 
 ### Prediction flow
+
+Fans submit the next over during the current over. The public top 100 ranks scored predictions across cycles by total points descending, then user UUID ascending. Personal history covers the current cycle. Reconciliation runs at startup and on committed deliveries. See ADR-025.
 ```mermaid
 flowchart TD
   A[POST predictions] --> B{Token valid?}

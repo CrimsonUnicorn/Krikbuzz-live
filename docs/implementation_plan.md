@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P3 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P4 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -15,8 +15,8 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P0 | Project Skeleton and Environment Setup | Foundation, C1 | Completed |
 | P1 | Authentication and Roles (M1) | M1, C2, C7(auth) | Completed |
 | P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Completed |
-| P3 | Realtime WebSocket Hub (M3) | M3, C4 | Completed (awaiting approval) |
-| P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Pending |
+| P3 | Realtime WebSocket Hub (M3) | M3, C4 | Completed |
+| P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Completed |
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Pending |
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Pending |
 | P7 | Web Client Core (M7) | M7, M3(client) | Pending |
@@ -1069,7 +1069,7 @@ feat(api): add admin simulate endpoint
 ## Phase P3: Realtime WebSocket Hub (M3)
 
 **Phase ID:** P3
-**Status:** Completed (awaiting approval for P4)
+**Status:** Completed
 **Dependencies/prerequisites:** P2 complete
 
 ### Objective
@@ -1106,7 +1106,7 @@ Fan out every ball to all connected fans within 1 s and replay missed balls on r
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add WebSocket hub with replay`
 
@@ -1330,7 +1330,7 @@ test: add 50-client WebSocket latency and reconnect script
 ## Phase P4: Predictions and Leaderboard (M4)
 
 **Phase ID:** P4
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P3 complete
 
 ### Objective
@@ -1353,27 +1353,27 @@ Over-bucket predictions with locking, single entry per fan per over, scoring and
 - `npm test -w apps/api -- predictions leaderboard`
 
 ### Phase Acceptance Criteria
-- [ ] Predictions after lock rejected
-- [ ] Second prediction for same over rejected
-- [ ] Exact bucket 10, adjacent 3, else 0
-- [ ] Leaderboard updates after each over
+- [x] Predictions after lock rejected
+- [x] Second prediction for same over rejected
+- [x] Exact bucket 10, adjacent 3, else 0
+- [x] Leaderboard updates after each over
 
 ### Potential Blockers
 - Ambiguity in timing windows (see ADR-008)
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add predictions, scoring and leaderboard`
 
 ### Task 4.1: Predictions schema and pure scoring rules
 
-Status: Pending
+Status: Completed
 Dependencies: 2.3
 Requirement Reference: problem.md — M4
 
@@ -1381,15 +1381,15 @@ Requirement Reference: problem.md — M4
 Create the predictions table and pure bucket/scoring functions.
 
 #### Checklist
-- [ ] Migration with UNIQUE(user_id, match_id, cycle, innings, over)
-- [ ] bucketForRuns(runs): 0-5 | 6-10 | 11+
-- [ ] scorePrediction(predicted, actual): 10 / 3 adjacent / 0
-- [ ] Unit tests for all bucket and boundary values
+- [x] Migration with UNIQUE(user_id, match_id, cycle, innings, over)
+- [x] bucketForRuns(runs): 0-5 | 6-10 | 11+
+- [x] scorePrediction(predicted, actual): 10 / 3 adjacent / 0
+- [x] Unit tests for all bucket and boundary values
 
 #### Files to Create or Modify
-- apps/api/migrations/004_predictions.sql (planned)
-- packages/shared/src/predictions.ts (planned)
-- packages/shared/test/predictions.test.ts (planned)
+- apps/api/migrations/004_predictions.sql
+- packages/shared/src/predictions.ts
+- packages/shared/test/predictions.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M4
@@ -1404,26 +1404,29 @@ Adjacent means neighbouring bucket either side (0-5 and 6-10, 6-10 and 11+). 0-5
 `npm test -w packages/shared`
 
 #### Acceptance Criteria
-- [ ] Boundaries 5/6 and 10/11 map correctly
-- [ ] Scoring table verified
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Boundaries 5/6 and 10/11 map correctly
+- [x] Scoring table verified
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat: add predictions schema and scoring rules
 
+#### Completion Notes
+2026-12-24 — Migration 004 applied and rerun cleanly. All four shared tests passed including boundaries and the scoring matrix.
+
 ### Task 4.2: Create prediction endpoint with window and lock
 
-Status: Pending
+Status: Completed
 Dependencies: 4.1, 1.3
 Requirement Reference: problem.md — POST /api/matches/:id/predictions; M4 lock and one per over
 
@@ -1431,17 +1434,17 @@ Requirement Reference: problem.md — POST /api/matches/:id/predictions; M4 lock
 Accept predictions only for the next unstarted over, once per fan per over.
 
 #### Checklist
-- [ ] Validate {innings, over, bucket} with bucket in 0-5|6-10|11+
-- [ ] Determine upcoming over from latest ball (cycle, innings, over)
-- [ ] Over already started or past gives 409; over 1 of an innings, non-existent or not-next over gives 422 (ADR-017)
-- [ ] Unique violation gives 409 (DB constraint is the source of truth)
-- [ ] Atomic lock: transaction takes FOR SHARE on match_state, re-reads the latest ball, then inserts; ball append uses FOR UPDATE on the same row (ADR-018)
-- [ ] Tests: before/at/after the first delivery of an over (a wide counts), parallel duplicate submissions, concurrent prediction vs locking ball
+- [x] Validate {innings, over, bucket} with bucket in 0-5|6-10|11+
+- [x] Determine upcoming over from latest ball (cycle, innings, over)
+- [x] Over already started or past gives 409; over 1 of an innings, non-existent or not-next over gives 422 (ADR-017)
+- [x] Unique violation gives 409 (DB constraint is the source of truth)
+- [x] Atomic lock: transaction takes FOR SHARE on match_state, re-reads the latest ball, then inserts; ball append uses FOR UPDATE on the same row (ADR-018)
+- [x] Tests: before/at/after the first delivery of an over (a wide counts), parallel duplicate submissions, concurrent prediction vs locking ball
 
 #### Files to Create or Modify
-- apps/api/src/modules/predictions/routes.ts (planned)
-- apps/api/src/modules/predictions/service.ts (planned)
-- apps/api/test/predictions.test.ts (planned)
+- apps/api/src/modules/predictions/routes.ts
+- apps/api/src/modules/predictions/service.ts
+- apps/api/test/predictions.test.ts
 
 #### Reference Files
 - problem.md — problem.md — POST /api/matches/:id/predictions; M4 lock and one per over
@@ -1457,30 +1460,33 @@ Lock moment is the first delivery (including wides) of that over being committed
 `npm test -w apps/api -- predictions`
 
 #### Acceptance Criteria
-- [ ] Valid prediction gives 201
-- [ ] Duplicate gives 409
-- [ ] Locked (over started) gives 409
-- [ ] Exactly one of N parallel duplicate submissions succeeds
-- [ ] A prediction racing the over's first ball is never accepted after that ball commits
-- [ ] Anonymous gives 401
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Valid prediction gives 201
+- [x] Duplicate gives 409
+- [x] Locked (over started) gives 409
+- [x] Exactly one of N parallel duplicate submissions succeeds
+- [x] A prediction racing the over's first ball is never accepted after that ball commits
+- [x] Anonymous gives 401
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Status codes are not specified by problem.md; user confirmed 409 for duplicate/locked (ADR-017)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add prediction endpoint with locking
 
+#### Completion Notes
+2026-12-24 — API typecheck and predictions passed including parallel submissions and the wide lock.
+
 ### Task 4.3: Over-completion scorer
 
-Status: Pending
+Status: Completed
 Dependencies: 4.2, 2.5
 Requirement Reference: problem.md — M4 scored after the over
 
@@ -1488,15 +1494,15 @@ Requirement Reference: problem.md — M4 scored after the over
 When an over completes (6 legal balls), score all its predictions exactly once.
 
 #### Checklist
-- [ ] Listen to committed balls; detect over completion
-- [ ] Compute over runs including extras
-- [ ] Update points in one transaction guarded by scored_at IS NULL
-- [ ] Void predictions for overs that never occur (innings ended)
-- [ ] Emit 'leaderboard' event
+- [x] Listen to committed balls; detect over completion
+- [x] Compute over runs including extras
+- [x] Update points in one transaction guarded by scored_at IS NULL
+- [x] Void predictions for overs that never occur (innings ended)
+- [x] Emit 'leaderboard' event
 
 #### Files to Create or Modify
-- apps/api/src/modules/predictions/scorer.ts (planned)
-- apps/api/test/scorer.test.ts (planned)
+- apps/api/src/modules/predictions/scorer.ts
+- apps/api/test/scorer.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M4 scored after the over
@@ -1511,27 +1517,30 @@ Scoring must be idempotent and recoverable: on startup, score any completed unsc
 `npm test -w apps/api -- scorer`
 
 #### Acceptance Criteria
-- [ ] Each prediction scored exactly once
-- [ ] Over runs match scoreboard
-- [ ] Restart recovers
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Each prediction scored exactly once
+- [x] Over runs match scoreboard
+- [x] Restart recovers
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Overs ending by wides in the last legal balls; extras are not legal balls
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add idempotent over scorer
 
+#### Completion Notes
+2026-12-24 — Scorer passed recovery, concurrent settlement, extras and void checks.
+
 ### Task 4.4: Leaderboard endpoint and live updates
 
-Status: Pending
+Status: Completed
 Dependencies: 4.3
 Requirement Reference: problem.md — GET /api/matches/:id/leaderboard; live leaderboard
 
@@ -1539,14 +1548,14 @@ Requirement Reference: problem.md — GET /api/matches/:id/leaderboard; live lea
 Return ranked fans and push updates after scoring.
 
 #### Checklist
-- [ ] GET leaderboard returning ranked [{rank,userId,name,points,predictions,correct}]
-- [ ] Deterministic tie-breaks
-- [ ] WS message {type:'leaderboard', top:[...]}
-- [ ] GET /api/matches/:id/predictions/me for the current fan
+- [x] GET leaderboard returning ranked [{rank,userId,name,points,predictions,correct}]
+- [x] Deterministic tie-breaks
+- [x] WS message {type:'leaderboard', top:[...]}
+- [x] GET /api/matches/:id/predictions/me for the current fan
 
 #### Files to Create or Modify
-- apps/api/src/modules/predictions/leaderboard.ts (planned)
-- apps/api/test/leaderboard.test.ts (planned)
+- apps/api/src/modules/predictions/leaderboard.ts
+- apps/api/test/leaderboard.test.ts
 
 #### Reference Files
 - problem.md — problem.md — GET /api/matches/:id/leaderboard; live leaderboard
@@ -1561,22 +1570,25 @@ Use a single aggregate query; limit to top N. Public endpoint. WS message has no
 `npm test -w apps/api -- leaderboard`
 
 #### Acceptance Criteria
-- [ ] Order correct with ties
-- [ ] Updates after scoring
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Order correct with ties
+- [x] Updates after scoring
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Strict WS tests expecting only ball messages (see risk RK-04)
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add leaderboard endpoint and live event
+
+#### Completion Notes
+2026-12-24 — Rank order, personal picks, cumulative totals and WebSocket delivery passed.
 
 ---
 

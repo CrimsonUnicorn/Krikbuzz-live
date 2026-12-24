@@ -64,7 +64,7 @@ Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt]
 Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, ws 8.23.4 and @types/ws 8.18.2 (added 2026-12-23), tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 3; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 4; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -86,16 +86,16 @@ Files marked **(exists)** are in the repo as of the end of Phase 3; all others a
 | `apps/api/src/modules/realtime/*` (exists) | Upgrade, hub, replay, fan-out |
 | `packages/shared/src/events.ts` (exists) | WebSocket schemas |
 | `scripts/loadtest-ws.mjs` (exists) | Latency and reconnect verification |
+| `apps/api/src/modules/predictions/*`, `004_predictions.sql` (exists) | Locking, scoring and leaderboard |
+| `packages/shared/src/predictions.ts` (exists) | Run buckets and scoring |
 
 Planned files:
 
 | File | Responsibility |
 |---|---|
-| `apps/api/src/modules/predictions/*` | Windows, scoring, leaderboard |
 | `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*` | Chat, moderation, limits |
 | `apps/api/src/modules/llm/*` | LLM gateway |
 | `apps/api/src/modules/commentary/*`, `ask/*`, `summary/*` | AI features |
-| `packages/shared/src/predictions.ts` | Bucket and scoring |
 | `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
 
 ## Requirement to Implementation Reference

@@ -1,3 +1,6 @@
+import { settle, startScorer } from "./modules/predictions/scorer";
+import { leaderboard } from "./modules/predictions/leaderboard";
+import { predictionRoutes } from "./modules/predictions/routes";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
 import type { Config } from "./config";
 import type { Pool } from "./db/pool";
@@ -30,16 +33,33 @@ export function buildApp(
   app.register(authRoutes, { prefix: "/api/auth", db, now });
   app.register(userRoutes, { prefix: "/api", db });
   app.register(matchRoutes, { prefix: "/api", db });
+  app.register(predictionRoutes, { prefix: "/api", db });
   const runner = createRunner(db, config.simBallIntervalMs, undefined, "demo", (error) =>
     app.log.error(error),
   );
+  const hub = attachWebSocket(app, db, config.corsOrigins, runner.bus);
+  const stopScorer = startScorer(
+    db,
+    runner.bus,
+    async (matchId) => {
+      const top = (await leaderboard(db, matchId)).map(({ rank, userId, name, points }) => ({
+        rank,
+        userId,
+        name,
+        points,
+      }));
+      hub.broadcast({ type: "leaderboard", matchId, top });
+    },
+    (error) => app.log.error(error),
+  );
   app.addHook("preClose", async () => {
     await runner.stop();
+    await stopScorer();
   });
   app.addHook("onListen", async () => {
+    await settle(db);
     runner.start();
   });
-  attachWebSocket(app, db, config.corsOrigins, runner.bus);
   app.register(simulateRoutes, { prefix: "/api", db, runner });
   return app;
 }
