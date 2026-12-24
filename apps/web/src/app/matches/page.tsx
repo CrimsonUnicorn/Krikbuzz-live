@@ -32,7 +32,7 @@ export default function Matches() {
     };
   }, [version]);
   return (
-    <main className="wrap directory">
+    <main id="main" className="wrap directory">
       <h1>Matches</h1>
       {failed ? (
         <div className="panel notice" role="alert">

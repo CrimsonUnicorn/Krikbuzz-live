@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import { matchEventSchema } from "@krikbuzz/shared";
+import { mergeMessages } from "./chat";
+import { useReducer, useEffect, useState } from "react";
+import { matchEventSchema, type MatchEvent } from "@krikbuzz/shared";
 import { api, matchInfo, type Match, ApiError } from "./api";
 import { getConfig } from "./config";
 import { attachLines, type Delivery, emptyFeed, feedReducer, socketUrl } from "./feedReducer";
@@ -13,6 +14,10 @@ interface View {
   error?: string;
 }
 export function useMatchFeed(id: string) {
+  const [messages, merge] = useReducer(mergeMessages, []);
+  const [connection, reconnect] = useState(0);
+  const [top, setTop] = useState<Extract<MatchEvent, { type: "leaderboard" }>["top"]>();
+  const [revision, refresh] = useState(0);
   const [view, setView] = useState<View>({ status: "loading", balls: [] });
   const [version, restart] = useState(0);
   useEffect(() => {
@@ -98,6 +103,9 @@ export function useMatchFeed(id: string) {
         ws = socket;
         socket.onopen = () => {
           if (current === generation) {
+            reconnect((v) => v + 1);
+            setTop(undefined);
+            refresh((v) => v + 1);
             show("live");
             checkLines(socket);
           }
@@ -113,6 +121,15 @@ export function useMatchFeed(id: string) {
                 new Map([[event.ballSeq, { text: event.text, source: event.source }]]),
               );
               show("live");
+              return;
+            }
+            if (event.type === "chat") {
+              merge([event]);
+              return;
+            }
+            if (event.type === "leaderboard") {
+              setTop(event.top);
+              refresh((v) => v + 1);
               return;
             }
             if (event.type !== "ball") return;
@@ -162,5 +179,13 @@ export function useMatchFeed(id: string) {
       window.removeEventListener("offline", offline);
     };
   }, [id, version]);
-  return { ...view, retry: () => restart((v) => v + 1) };
+  return {
+    ...view,
+    messages,
+    merge,
+    top,
+    connection,
+    revision,
+    retry: () => restart((v) => v + 1),
+  };
 }

@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Phase 7 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions, a live leaderboard, fan chat, commentary and Ask the match. The web client provides signup, login, a match list, a live scoreboard and a ball feed with commentary. Engagement panels are planned for Phase 8. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
+> **Phase 8 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions, a live leaderboard, fan chat, commentary and Ask the match. The web client provides signup, login, a match list, a live scoreboard and a ball feed with commentary. Fans can predict runs, follow the leaderboard, chat and ask questions. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -36,7 +36,7 @@ npm run format      # prettier (markdown/docs are excluded)
 ```
 
 ## Web client (tested locally)
-Open `http://localhost:3000` to watch the demo, or visit `/matches` for the match list. Match viewing is public. Use `/signup` or `/login` for a persistent session. On small screens, switch between Ball by ball and Scorecard.
+Open `http://localhost:3000` to watch the demo, or visit `/matches` for the match list. Match viewing is public. Use `/signup` or `/login` for a persistent session. Use the match view buttons for Ball by ball, Predict, Leaderboard, Fan chat and Ask. On small screens Scorecard is a separate view. Chat history and rankings are public. Log in to send messages, predict or ask questions.
 
 Development defaults to the API on localhost port 4000. For a production build set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` in the web build environment (or `apps/web/.env.local`). The API must allow the web origin in `CORS_ORIGINS`. Use HTTPS and WSS for hosted deployments.
 

@@ -30,7 +30,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
   }
   return (
-    <main className="wrap">
+    <main id="main" className="wrap">
       <form className="panel auth" onSubmit={submit}>
         <h1>{signup ? "Create an account" : "Welcome back"}</h1>
         {signup && (

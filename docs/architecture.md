@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P7 exist, including auth, match storage, simulation, scoreboards, HTTP replay, a single-instance WebSocket hub and the responsive live match client. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P8 exist, including auth, match storage, simulation, scoreboards, HTTP replay, a single-instance WebSocket hub and the responsive live match client. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -71,12 +71,13 @@ docker-compose.yml  docker-compose.scale.yml  .env.example
 
 ## Frontend Architecture
 - Next.js App Router; match page is a client component (socket data is client-only).
-- The web client opens the demo match at `/matches/demo`. On small screens it switches between Ball by ball and Scorecard. Desktop places them side by side. Engagement UI is planned for P8.
+- The web client opens the demo match at `/matches/demo`. On small screens it switches between Ball by ball and Scorecard. Desktop places them side by side. The active panel can switch to predictions, leaderboard, chat or Ask.
 - `useMatchFeed(matchId)`: loads `GET balls?since=0`, opens `WS /ws?matchId&since=lastSeq`, reducer keyed by seq (dedupe, ordered), exponential backoff reconnect using latest seq.
 - Initial history uses 1,000-delivery pages. Only the current cycle is retained. The feed shows the latest 60 balls of the active innings. Commentary is keyed by ballSeq. Missing lines are checked against REST after three seconds.
 - The shared scoreboard supplies player figures. Only batters already observed on strike appear, as the feed does not identify an unseen non-striker. Demo team names follow the seeded match title and home-first batting order.
 - The browser restores the token from localStorage using GET /api/me per ADR-004. Only the public API and WebSocket URLs are exposed in the client bundle.
-- Lists and match pages include loading, empty and error states. Phase 8 will render chat and Ask as plain text.
+- The shared socket also receives leaderboard and chat events. A reconnect reloads public rankings, chat history and fan picks. Chat merges history, submitted messages and socket events by ID and retains the newest 200. Scoring events refresh fan picks. The server remains authoritative for lock and rate limits.
+- Lists and match pages include loading, empty and error states. Chat and Ask render plain text. The match live region announces wickets and completed overs.
 
 ## Backend Architecture
 Layered per module: `routes` (HTTP + zod) → `service` (rules) → `repo` (SQL). `buildApp()` assembles plugins and modules and takes injectable dependencies (db, bus, llm, clock) so tests can substitute fakes.

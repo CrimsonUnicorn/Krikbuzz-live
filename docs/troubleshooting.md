@@ -97,3 +97,6 @@ The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standa
 
 ### Web match metadata
 The match detail response returns the cycle in scoreboard.cycle. The public match metadata omits the internal last_seq cursor. The client obtains its reconnect cursor from the last contiguous ball. Chromium verified a reconnect using since=22 and subsequent catch-up.
+
+### Home link accessible name
+The axe label-content-name-mismatch check flagged the brand link. The adjacent brand words lacked a text separator and the explicit accessible name differed. The link now derives its name from the visible words with a space and a visually hidden home suffix. The production axe rerun passed.

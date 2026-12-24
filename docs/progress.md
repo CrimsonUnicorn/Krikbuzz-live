@@ -3,15 +3,17 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 7 complete and verified. Awaiting approval for Phase 8.
-- **Current phase:** P7 complete (next P8)
-- **Current task:** None. Next is 8.1, predictions UI.
+- **Stage:** Phase 8 complete and verified locally. Awaiting approval for Phase 9.
+- **Current phase:** P8 complete (next P9)
+- **Current task:** None. Next is 9.1, Redis pub/sub event bus.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Last Git commit:** e960544 — feat(api): add AI commentary and Ask the match
-- **Next recommended action:** Review Phase 7 and approve Phase 8.
+- **Phase 8 commit:** `feat(web): add predictions, leaderboard, chat, ask and a11y`
+- **Next recommended action:** Review Phase 8 and approve Phase 9.
 
 ## Last Session Summary
-2026-12-24 — Phase 7 verified, uncommitted. All 77 tests, formatting, lint, typecheck and web build passed. Checked auth, mobile and desktop match views, REST score agreement, reconnect, delayed commentary and retry in Chromium against an isolated API. Test servers stopped. Only the shared web dependency belongs to Phase 7 in package-lock.json. Preserve unrelated existing edits.
+2026-12-24 — Phase 8 verified locally. All 78 tests, web build, lint, typecheck and formatting passed. Keyboard checks, virtual screen reader review and axe audit passed. Native VoiceOver and NVDA, hosted verification and live Groq checks remain pending. Temporary test servers stopped. Pre-existing lockfile edits remain separate.
+
+2026-12-24 — Phase 7 committed locally as 2cc87c3. All 77 tests, formatting, lint, typecheck and web build passed. Checked auth, mobile and desktop match views, REST score agreement, reconnect, delayed commentary and retry in Chromium against an isolated API. Test servers stopped. Only the shared web dependency belongs to Phase 7 in package-lock.json. Preserve unrelated existing edits.
 
 2026-12-24 — Phase 6 committed locally as e960544. 70 API and four shared tests, formatting, lint, typecheck and web build passed. Local 50-client test with a hanging model passed with 26 ms maximum latency. Live Groq and hosted tests remain unverified. Existing package-lock.json changes remain separate.
 
@@ -30,6 +32,8 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 8 added prediction, leaderboard, chat and Ask components plus message merging and tests. Updated match views, socket handling, shared styles, accessibility, README and docs.
+
 Phase 7 updated the web manifest, lockfile, app layout, styles, routing and docs. Added components for auth, match scores and delivery history, the API client, session context, feed hook, reducer and tests. The batting table can only identify players already observed facing a delivery.
 
 Phase 6 added migration 006, commentary and Ask modules, and four API test files. Updated app wiring, LLM deadlines, HTTP ball history, chat and leaderboard tests, README and docs.
@@ -43,6 +47,16 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 8.5 — Keyboard flow, virtual screen reader checks and axe passed across 17 panel and viewport combinations. Native screen reader testing remains outstanding.
+
+- 8.4 — Chromium verified keyboard submission, suggested question, grounded answer, normal refusal and retry feedback. Web typecheck passed.
+
+- 8.3 — Two Chromium sessions verified live chat, history, plain text, 422 and 429 feedback and scroll retention. Four web tests and typecheck passed.
+
+- 8.2 — Chromium showed empty rankings, then live rank 1 for the current fan and the same entry after reload. Typecheck passed.
+
+- 8.1 — 360 px Chromium saved and restored a pick, showed the lock, received points and handled a simulated 409. Web typecheck passed.
 
 - 7.4 — Three reducer tests and Chromium checks passed for pending, live, restored and missed commentary.
 
@@ -110,7 +124,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | 5 | 5 | Completed |
 | P6 | AI Commentary and Ask the Match (M6) | 4 | 4 | Completed |
 | P7 | Web Client Core (M7) | 4 | 4 | Completed |
-| P8 | Web Engagement Features and Accessibility (M7) | 5 | 0 | Pending |
+| P8 | Web Engagement Features and Accessibility (M7) | 5 | 5 | Completed |
 | P9 | Horizontal Scale with Redis (G1) | 4 | 0 | Pending |
 | P10 | AI Innings Summary (G2) | 1 | 0 | Pending |
 | P11 | PWA with Offline Scorecard (Bonus) | 2 | 0 | Pending |
@@ -158,11 +172,11 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P7 | 7.2 | App shell and auth screens | 7.1 | Completed |
 | P7 | 7.3 | Live scoreboard and ball-by-ball feed | 7.2 | Completed |
 | P7 | 7.4 | Commentary in feed | 7.3 | Completed |
-| P8 | 8.1 | Predictions UI | 7.3 | Pending |
-| P8 | 8.2 | Leaderboard UI | 8.1 | Pending |
-| P8 | 8.3 | Chat UI | 7.3 | Pending |
-| P8 | 8.4 | Ask the match UI | 7.3 | Pending |
-| P8 | 8.5 | Accessibility and responsive pass | 8.1, 8.2, 8.3, 8.4 | Pending |
+| P8 | 8.1 | Predictions UI | 7.3 | Completed |
+| P8 | 8.2 | Leaderboard UI | 8.1 | Completed |
+| P8 | 8.3 | Chat UI | 7.3 | Completed |
+| P8 | 8.4 | Ask the match UI | 7.3 | Completed |
+| P8 | 8.5 | Accessibility and responsive pass | 8.1, 8.2, 8.3, 8.4 | Completed |
 | P9 | 9.1 | Redis pub/sub event bus | 3.3 | Pending |
 | P9 | 9.2 | Leader election for background jobs | 9.1 | Pending |
 | P9 | 9.3 | Redis-backed rate limiter | 9.1, 5.2 | Pending |
@@ -180,7 +194,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7); see Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8); see Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P8-P13 (20 tasks), starting with 8.1.
+Phases P9-P13 (15 tasks), starting with 9.1.

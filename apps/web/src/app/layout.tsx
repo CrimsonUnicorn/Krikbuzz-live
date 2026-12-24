@@ -19,6 +19,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <AuthProvider>
+          <a className="skip" href="#main">
+            Skip to content
+          </a>
           <Header />
           {children}
         </AuthProvider>

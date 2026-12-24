@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P7 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P8 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -20,7 +20,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Completed |
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Completed |
 | P7 | Web Client Core (M7) | M7, M3(client) | Completed |
-| P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Pending |
+| P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Completed |
 | P9 | Horizontal Scale with Redis (G1) | G1 | Pending |
 | P10 | AI Innings Summary (G2) | G2 | Pending |
 | P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Pending |
@@ -2216,7 +2216,7 @@ Mobile-first client with auth, live scoreboard, ball feed and robust reconnect.
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(web): add live match centre core`
 
@@ -2435,7 +2435,7 @@ feat(web): show AI commentary in ball feed
 ## Phase P8: Web Engagement Features and Accessibility (M7)
 
 **Phase ID:** P8
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P7 complete
 
 ### Objective
@@ -2461,26 +2461,26 @@ Predictions, leaderboard, chat and Ask the match UI, plus accessibility and resp
 - `Manual keyboard and screen-reader checks`
 
 ### Phase Acceptance Criteria
-- [ ] All features usable on 360 px width
-- [ ] Keyboard-only operation
-- [ ] Live regions announce key events politely
+- [x] All features usable on 360 px width
+- [x] Keyboard-only operation
+- [x] Live regions announce key events politely
 
 ### Potential Blockers
 - Screen reader noise from per-ball announcements
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(web): add predictions, leaderboard, chat, ask and a11y`
 
 ### Task 8.1: Predictions UI
 
-Status: Pending
+Status: Completed
 Dependencies: 7.3
 Requirement Reference: problem.md — M4; M7
 
@@ -2488,13 +2488,13 @@ Requirement Reference: problem.md — M4; M7
 Let fans predict the next over and see status.
 
 #### Checklist
-- [ ] Bucket selector (3 options, radio group semantics)
-- [ ] Countdown/lock state from live over
-- [ ] Show my prediction and result points
-- [ ] Handle 401/409 errors with clear messages
+- [x] Bucket selector (3 options, radio group semantics)
+- [x] Countdown/lock state from live over
+- [x] Show my prediction and result points
+- [x] Handle 401/409 errors with clear messages
 
 #### Files to Create or Modify
-- apps/web/src/components/PredictionPanel.tsx (planned)
+- apps/web/src/components/PredictionPanel.tsx
 
 #### Reference Files
 - problem.md — problem.md — M4; M7
@@ -2509,25 +2509,28 @@ Disable when locked; rely on server for truth.
 `Manual flow`
 
 #### Acceptance Criteria
-- [ ] Duplicate and locked states displayed correctly
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Duplicate and locked states displayed correctly
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add predictions panel
 
+#### Completion Notes
+2026-12-24 — 360 px Chromium saved and restored a pick, showed the lock, received points and handled a simulated 409. Web typecheck passed.
+
 ### Task 8.2: Leaderboard UI
 
-Status: Pending
+Status: Completed
 Dependencies: 8.1
 Requirement Reference: problem.md — live leaderboard
 
@@ -2535,13 +2538,13 @@ Requirement Reference: problem.md — live leaderboard
 Show ranked fans updated live.
 
 #### Checklist
-- [ ] Table with rank, name, points
-- [ ] Highlight current user
-- [ ] Loading and empty states
-- [ ] Live update on WS event
+- [x] Table with rank, name, points
+- [x] Highlight current user
+- [x] Loading and empty states
+- [x] Live update on WS event
 
 #### Files to Create or Modify
-- apps/web/src/components/Leaderboard.tsx (planned)
+- apps/web/src/components/Leaderboard.tsx
 
 #### Reference Files
 - problem.md — problem.md — live leaderboard
@@ -2556,25 +2559,28 @@ Use semantic table markup.
 `Manual flow`
 
 #### Acceptance Criteria
-- [ ] Updates after each over
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Updates after each over
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add live leaderboard
 
+#### Completion Notes
+2026-12-24 — Chromium showed empty rankings, then live rank 1 for the current fan and the same entry after reload. Typecheck passed.
+
 ### Task 8.3: Chat UI
 
-Status: Pending
+Status: Completed
 Dependencies: 7.3
 Requirement Reference: problem.md — M5; M7
 
@@ -2582,13 +2588,13 @@ Requirement Reference: problem.md — M5; M7
 Realtime chat panel with rate limit and moderation feedback.
 
 #### Checklist
-- [ ] Message list (aria-live polite) and input
-- [ ] Handle 429 and 422 with inline messages
-- [ ] History load and auto-scroll behaviour
-- [ ] Render text only (no HTML)
+- [x] Message list (aria-live polite) and input
+- [x] Handle 429 and 422 with inline messages
+- [x] History load and auto-scroll behaviour
+- [x] Render text only (no HTML)
 
 #### Files to Create or Modify
-- apps/web/src/components/ChatPanel.tsx (planned)
+- apps/web/src/components/ChatPanel.tsx
 
 #### Reference Files
 - problem.md — problem.md — M5; M7
@@ -2603,26 +2609,29 @@ Do not trap focus; keep scroll position when user reads history.
 `Manual flow`
 
 #### Acceptance Criteria
-- [ ] Two browsers see each other's messages
-- [ ] 429 and 422 messages shown
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Two browsers see each other's messages
+- [x] 429 and 422 messages shown
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add fan chat panel
 
+#### Completion Notes
+2026-12-24 — Two Chromium sessions verified live chat, history, plain text, 422 and 429 feedback and scroll retention. Four web tests and typecheck passed.
+
 ### Task 8.4: Ask the match UI
 
-Status: Pending
+Status: Completed
 Dependencies: 7.3
 Requirement Reference: problem.md — M6b
 
@@ -2630,13 +2639,13 @@ Requirement Reference: problem.md — M6b
 Question box with answer display and suggested prompts.
 
 #### Checklist
-- [ ] Input and submit with loading state
-- [ ] Answer region (aria-live)
-- [ ] Suggested questions
-- [ ] Error and refusal display
+- [x] Input and submit with loading state
+- [x] Answer region (aria-live)
+- [x] Suggested questions
+- [x] Error and refusal display
 
 #### Files to Create or Modify
-- apps/web/src/components/AskPanel.tsx (planned)
+- apps/web/src/components/AskPanel.tsx
 
 #### Reference Files
 - problem.md — problem.md — M6b
@@ -2651,25 +2660,28 @@ Show refusals as normal answers.
 `Manual flow`
 
 #### Acceptance Criteria
-- [ ] Answer displayed and announced
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Answer displayed and announced
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add Ask the match panel
 
+#### Completion Notes
+2026-12-24 — Chromium verified keyboard submission, suggested question, grounded answer, normal refusal and retry feedback. Web typecheck passed.
+
 ### Task 8.5: Accessibility and responsive pass
 
-Status: Pending
+Status: Completed
 Dependencies: 8.1, 8.2, 8.3, 8.4
 Requirement Reference: problem.md — M7 keyboard and screen-reader basics
 
@@ -2677,15 +2689,15 @@ Requirement Reference: problem.md — M7 keyboard and screen-reader basics
 Audit and fix accessibility and layout issues.
 
 #### Checklist
-- [ ] Keyboard tab order and visible focus
-- [ ] Landmarks, headings, labels
-- [ ] Colour contrast check
-- [ ] Reduced-motion respect
-- [ ] Responsive layouts at 360, 768 and 1280 px
-- [ ] Run an automated accessibility audit (e.g. Lighthouse or axe) and record results
+- [x] Keyboard tab order and visible focus
+- [x] Landmarks, headings, labels
+- [x] Colour contrast check
+- [x] Reduced-motion respect
+- [x] Responsive layouts at 360, 768 and 1280 px
+- [x] Run an automated accessibility audit (e.g. Lighthouse or axe) and record results
 
 #### Files to Create or Modify
-- apps/web/src/**/* (planned)
+- apps/web/src/**/*
 
 #### Reference Files
 - problem.md — problem.md — M7 keyboard and screen-reader basics
@@ -2700,22 +2712,25 @@ Throttle live-region announcements to wickets and over summaries, not every ball
 `Lighthouse accessibility audit; manual keyboard walk-through`
 
 #### Acceptance Criteria
-- [ ] No critical audit violations
-- [ ] Entire flow keyboard-operable
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] No critical audit violations
+- [x] Entire flow keyboard-operable
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 fix(web): accessibility and responsive improvements
+
+#### Completion Notes
+2026-12-24 — Keyboard flow, virtual screen reader checks and axe passed across 17 panel and viewport combinations. Native screen reader testing remains outstanding.
 
 ---
 
