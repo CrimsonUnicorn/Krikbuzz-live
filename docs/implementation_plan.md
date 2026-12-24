@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P4 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P5 are implemented; later tasks are **Pending**.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -17,7 +17,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | M2, SIM, C3, C7 | Completed |
 | P3 | Realtime WebSocket Hub (M3) | M3, C4 | Completed |
 | P4 | Predictions and Leaderboard (M4) | M4, C5, C6(leaderboard) | Completed |
-| P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Pending |
+| P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | M5, C6(chat) | Completed |
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Pending |
 | P7 | Web Client Core (M7) | M7, M3(client) | Pending |
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Pending |
@@ -1595,7 +1595,7 @@ feat(api): add leaderboard endpoint and live event
 ## Phase P5: Fan Chat, Rate Limiting and AI Moderation (M5)
 
 **Phase ID:** P5
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P4 complete
 
 ### Objective
@@ -1619,27 +1619,27 @@ Realtime per-match chat with 5 messages per 10 s per fan and LLM moderation retu
 - `npm test -w apps/api -- chat ratelimit moderation`
 
 ### Phase Acceptance Criteria
-- [ ] 6th message within 10 s gets 429
-- [ ] Abusive text gets 422 and is not stored or broadcast
-- [ ] Clean messages are broadcast to all fans
+- [x] 6th message within 10 s gets 429
+- [x] Abusive text gets 422 and is not stored or broadcast
+- [x] Clean messages are broadcast to all fans
 
 ### Potential Blockers
 - LLM latency or outage
 - Groq free-tier limits
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
 - [ ] Phase summary delivered and user approval received
 
 **Suggested phase commit:** `feat(api): add fan chat with rate limit and moderation`
 
 ### Task 5.1: Chat persistence, endpoints and broadcast
 
-Status: Pending
+Status: Completed
 Dependencies: 3.3, 1.3
 Requirement Reference: problem.md — M5; POST /api/matches/:id/chat
 
@@ -1647,15 +1647,15 @@ Requirement Reference: problem.md — M5; POST /api/matches/:id/chat
 Store chat messages and broadcast them over the match socket.
 
 #### Checklist
-- [ ] Migration chat_messages
-- [ ] POST chat {text} with validation (1-280 chars, trimmed)
-- [ ] GET /api/matches/:id/chat?limit= for history
-- [ ] Broadcast {type:'chat', id, user, text, createdAt}
+- [x] Migration chat_messages
+- [x] POST chat {text} with validation (1-280 chars, trimmed)
+- [x] GET /api/matches/:id/chat?limit= for history
+- [x] Broadcast {type:'chat', id, user, text, createdAt}
 
 #### Files to Create or Modify
-- apps/api/migrations/005_chat.sql (planned)
-- apps/api/src/modules/chat/routes.ts (planned)
-- apps/api/test/chat.test.ts (planned)
+- apps/api/migrations/005_chat.sql
+- apps/api/src/modules/chat/routes.ts
+- apps/api/test/chat.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M5; POST /api/matches/:id/chat
@@ -1670,26 +1670,29 @@ Escape nothing server-side; clients render as text only to prevent XSS.
 `npm test -w apps/api -- chat`
 
 #### Acceptance Criteria
-- [ ] Message appears in history and on WS
-- [ ] Anonymous gives 401
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Message appears in history and on WS
+- [x] Anonymous gives 401
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add chat endpoints and broadcast
 
+#### Completion Notes
+2026-12-24 — Migration 005 and chat history, auth, validation and live delivery passed.
+
 ### Task 5.2: Rate limiter (5 per 10 s per fan)
 
-Status: Pending
+Status: Completed
 Dependencies: 5.1
 Requirement Reference: problem.md — M5 rate limit
 
@@ -1697,15 +1700,15 @@ Requirement Reference: problem.md — M5 rate limit
 Enforce a sliding-window limit behind a store interface.
 
 #### Checklist
-- [ ] RateLimitStore interface with in-memory implementation
-- [ ] Sliding window 5 per 10 s keyed by user and match
-- [ ] 429 with Retry-After
-- [ ] Rejected and blocked messages count as attempts
-- [ ] Tests with fake time (5 pass, 6th = 429, window slide, per-user isolation)
+- [x] RateLimitStore interface with in-memory implementation
+- [x] Sliding window 5 per 10 s keyed by user and match
+- [x] 429 with Retry-After
+- [x] Rejected and blocked messages count as attempts
+- [x] Tests with fake time (5 pass, 6th = 429, window slide, per-user isolation)
 
 #### Files to Create or Modify
-- apps/api/src/modules/ratelimit/limiter.ts (planned)
-- apps/api/test/ratelimit.test.ts (planned)
+- apps/api/src/modules/ratelimit/limiter.ts
+- apps/api/test/ratelimit.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M5 rate limit
@@ -1720,26 +1723,29 @@ Check the rate limit before moderation so spam does not consume LLM calls.
 `npm test -w apps/api -- ratelimit`
 
 #### Acceptance Criteria
-- [ ] 6th request in window gives 429
-- [ ] Window slides correctly
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] 6th request in window gives 429
+- [x] Window slides correctly
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - In-memory state is per instance until 9.3
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add sliding-window chat rate limiter
 
+#### Completion Notes
+2026-12-24 — Sliding windows, isolation and Retry-After verified using a fake clock.
+
 ### Task 5.3: LLM gateway (Groq) with test double
 
-Status: Pending
+Status: Completed
 Dependencies: 0.4
 Requirement Reference: problem.md — An LLM (Groq)
 
@@ -1747,17 +1753,17 @@ Requirement Reference: problem.md — An LLM (Groq)
 A thin client for Groq's chat API with timeouts, retries and a fake for tests.
 
 #### Checklist
-- [ ] LlmClient interface: complete({system,user,json?,timeoutMs})
-- [ ] Groq HTTP implementation using GROQ_API_KEY and GROQ_MODEL from config
-- [ ] Timeout, limited retry with backoff, concurrency cap
-- [ ] FakeLlmClient for tests
-- [ ] No secrets in logs
+- [x] LlmClient interface: complete({system,user,json?,timeoutMs})
+- [x] Groq HTTP implementation using GROQ_API_KEY and GROQ_MODEL from config
+- [x] Timeout, limited retry with backoff, concurrency cap
+- [x] FakeLlmClient for tests
+- [x] No secrets in logs
 
 #### Files to Create or Modify
-- apps/api/src/modules/llm/client.ts (planned)
-- apps/api/src/modules/llm/groq.ts (planned)
-- apps/api/src/modules/llm/fake.ts (planned)
-- apps/api/test/llm.test.ts (planned)
+- apps/api/src/modules/llm/client.ts
+- apps/api/src/modules/llm/groq.ts
+- apps/api/src/modules/llm/fake.ts
+- apps/api/test/llm.test.ts
 
 #### Reference Files
 - problem.md — problem.md — An LLM (Groq)
@@ -1773,26 +1779,29 @@ Verify current Groq endpoint, model names and limits in official docs at impleme
 `npm test -w apps/api -- llm`
 
 #### Acceptance Criteria
-- [ ] Timeouts surface as typed errors
-- [ ] Fake client is used in all tests
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Timeouts surface as typed errors
+- [x] Fake client is used in all tests
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Rate limits on the free tier; model deprecations
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add LLM gateway with Groq client and fake
 
+#### Completion Notes
+2026-12-24 — Groq endpoint, model list and limits reviewed. Four offline gateway tests and API typecheck passed.
+
 ### Task 5.4: Moderation service and 422 integration
 
-Status: Pending
+Status: Completed
 Dependencies: 5.2, 5.3
 Requirement Reference: problem.md — M5 AI moderation blocks abuse (HTTP 422)
 
@@ -1800,17 +1809,17 @@ Requirement Reference: problem.md — M5 AI moderation blocks abuse (HTTP 422)
 Block abusive messages before storing or broadcasting.
 
 #### Checklist
-- [ ] Fast local rule screen (blocklist/regex) for obvious abuse
-- [ ] LLM classifier returning {allowed, category} as strict JSON
-- [ ] Return 422 {error:{code:'MESSAGE_BLOCKED'}} when blocked
-- [ ] Failure policy: LLM error falls back to local rules only; document
-- [ ] Timeout budget so chat stays responsive
-- [ ] Prompt-injection resistant prompt (text is data)
+- [x] Fast local rule screen (blocklist/regex) for obvious abuse
+- [x] LLM classifier returning {allowed, category} as strict JSON
+- [x] Return 422 {error:{code:'MESSAGE_BLOCKED'}} when blocked
+- [x] Failure policy: LLM error falls back to local rules only; document
+- [x] Timeout budget so chat stays responsive
+- [x] Prompt-injection resistant prompt (text is data)
 
 #### Files to Create or Modify
-- apps/api/src/modules/moderation/service.ts (planned)
-- apps/api/src/modules/chat/routes.ts (planned)
-- apps/api/test/moderation.test.ts (planned)
+- apps/api/src/modules/moderation/service.ts
+- apps/api/src/modules/chat/routes.ts
+- apps/api/test/moderation.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M5 AI moderation blocks abuse (HTTP 422)
@@ -1826,27 +1835,30 @@ Cricket banter such as 'kill it' must not be blocked. Maintain a labelled test s
 `npm test -w apps/api -- moderation`
 
 #### Acceptance Criteria
-- [ ] Abusive set gives 422
-- [ ] Benign set gives 201
-- [ ] LLM outage does not crash chat
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Abusive set gives 422
+- [x] Benign set gives 201
+- [x] LLM outage does not crash chat
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - False positives; LLM latency on the chat path
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add AI chat moderation with 422 response
 
+#### Completion Notes
+2026-12-24 — Local abuse and banter cases, strict JSON, prompt separation and fallback tests passed.
+
 ### Task 5.5: Chat integration tests
 
-Status: Pending
+Status: Completed
 Dependencies: 5.4
 Requirement Reference: problem.md — M5
 
@@ -1854,14 +1866,14 @@ Requirement Reference: problem.md — M5
 End-to-end test of chat, limit, moderation and WS delivery together.
 
 #### Checklist
-- [ ] Test: 5 ok then 429 on the 6th
-- [ ] Test: abusive blocked, not broadcast
-- [ ] Test: two WS clients receive clean messages
-- [ ] Test: chat frames interleaved with ball frames never disturb ball order
-- [ ] Test: LLM timeout/error/garbage verdict falls back to local rules without crashing chat
+- [x] Test: 5 ok then 429 on the 6th
+- [x] Test: abusive blocked, not broadcast
+- [x] Test: two WS clients receive clean messages
+- [x] Test: chat frames interleaved with ball frames never disturb ball order
+- [x] Test: LLM timeout/error/garbage verdict falls back to local rules without crashing chat
 
 #### Files to Create or Modify
-- apps/api/test/chat.e2e.test.ts (planned)
+- apps/api/test/chat.e2e.test.ts
 
 #### Reference Files
 - problem.md — problem.md — M5
@@ -1876,21 +1888,24 @@ Use the fake LLM with scripted verdicts.
 `npm test -w apps/api -- chat.e2e`
 
 #### Acceptance Criteria
-- [ ] All scenarios pass
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] All scenarios pass
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 test(api): add chat end-to-end tests
+
+#### Completion Notes
+2026-12-24 — Two real clients received accepted chat and ordered balls. Nine Phase 5 tests passed including 422, quota and provider failures.
 
 ---
 

@@ -2,7 +2,7 @@
 
 A real-time, mobile-first live cricket match centre with AI commentary, predictions, leaderboard, fan chat and "Ask the match". A ball simulator keeps a demo match (`demo`) permanently live.
 
-> **Phase 4 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions and a live leaderboard. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
+> **Phase 5 complete.** The API provides authentication, a looping T20 simulator, scoreboards, ordered ball replay, admin controls, over predictions, a live leaderboard and fan chat. The web app is a placeholder. The API streams committed balls and replays missed deliveries over WebSocket. See [docs/progress.md](docs/progress.md).
 
 ## Objectives
 - Every ball reaches every connected fan within 1 s; reconnecting clients replay missed balls in order.
@@ -14,7 +14,7 @@ A real-time, mobile-first live cricket match centre with AI commentary, predicti
 TypeScript, Next.js (Vercel), Node.js + Fastify, `ws`, PostgreSQL, Redis (G1), Groq LLM, Vitest, Docker.
 
 ## Prerequisites
-Node.js >= 20 (developed on 24), npm, Docker with Compose (for Postgres and Redis). A Groq API key is needed only from the AI phases onward.
+Node.js >= 20 (developed on 24), npm, Docker with Compose (for Postgres and Redis). Set GROQ_API_KEY and GROQ_MODEL in .env for AI moderation. Without credentials or during a provider failure, local rules alone screen chat and may miss subtle abuse.
 
 ## Installation (tested)
 ```bash
@@ -51,6 +51,14 @@ npm test                 # API DB tests need `docker compose up -d`
 npm test -w apps/api
 npm run build
 ```
+### Predictions and chat (tested locally)
+Fans can post predictions for the next over and read their current picks. The public leaderboard covers the top 100 across cycles. Chat accepts up to 280 characters per message. A fan gets five attempts per match in ten seconds, including blocked messages. WebSocket clients should dispatch by `type` and advance their cursor only on balls.
+
+```bash
+npm test -w apps/api -- predictions leaderboard scorer
+npm test -w apps/api -- chat ratelimit moderation llm
+```
+
 ### WebSocket verification (tested locally)
 With the API running, use a second terminal.
 

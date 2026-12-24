@@ -1,3 +1,7 @@
+import type { LlmClient } from "./modules/llm/client";
+import { groqClient } from "./modules/llm/groq";
+import { memoryLimiter } from "./modules/ratelimit/limiter";
+import { chatRoutes } from "./modules/chat/routes";
 import { settle, startScorer } from "./modules/predictions/scorer";
 import { leaderboard } from "./modules/predictions/leaderboard";
 import { predictionRoutes } from "./modules/predictions/routes";
@@ -19,10 +23,11 @@ export interface AppDependencies {
   config: Config;
   db: Pool;
   now?: () => number;
+  llm?: LlmClient;
 }
 
 export function buildApp(
-  { config, db, now }: AppDependencies,
+  { config, db, now, llm }: AppDependencies,
   options: FastifyServerOptions = {},
 ): FastifyInstance {
   const app = Fastify(options);
@@ -38,6 +43,17 @@ export function buildApp(
     app.log.error(error),
   );
   const hub = attachWebSocket(app, db, config.corsOrigins, runner.bus);
+  app.register(chatRoutes, {
+    prefix: "/api",
+    db,
+    hub,
+    llm:
+      llm ??
+      (config.groqApiKey && config.groqModel
+        ? groqClient(config.groqApiKey, config.groqModel)
+        : undefined),
+    limiter: memoryLimiter(config.chatRateLimit, now),
+  });
   const stopScorer = startScorer(
     db,
     runner.bus,

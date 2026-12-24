@@ -3,14 +3,16 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 4 verified. Phase 5 approved.
-- **Current phase:** P4 complete (next P5)
-- **Current task:** Next is 5.1, chat persistence and broadcast.
+- **Stage:** Phase 5 complete and verified. Awaiting approval for Phase 6.
+- **Current phase:** P5 complete (next P6)
+- **Current task:** None. Next is 6.1, the commentary pipeline.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Phase 4 commit:** `feat(api): add predictions, scoring and leaderboard`
-- **Next recommended action:** Start Phase 5.
+- **Last Git commit:** 41b2de1 — feat(api): add predictions, scoring and leaderboard
+- **Next recommended action:** Review Phase 5 and approve Phase 6.
 
 ## Last Session Summary
+2026-12-24 — Phase 5 complete locally, uncommitted. The pre-existing lockfile edits remain separate. Ran all 67 tests, lint, typecheck, formatting and web build successfully. Groq tested offline with doubles only. The gitignored .env uses local rules without a Groq key.
+
 2026-12-24 — Phase 4 added migration 004, shared bucket rules, fan prediction routes, scoring recovery, leaderboard REST and WebSocket updates. All 58 tests, lint, typecheck, formatting and build passed. Local PostgreSQL is running.
 
 2026-12-23 (session 6) — Implemented and verified Phase 3. Local smoke servers stopped. Pre-existing lockfile edits remain in the working tree.
@@ -24,6 +26,8 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 5 added 005_chat.sql, chat routes, moderation, rate limiter, Groq gateway, fake client and five API test files. Updated app.ts, README and docs.
+
 Phase 3 added API realtime server, hub, replay, fanout, shared event schemas, WS test helpers and suites, and scripts/loadtest-ws.mjs. Updated app.ts, workspace manifests, lockfile, README and docs.
 
 Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ball repository, simulator, event bus, match and admin routes and six API test files. Updated app/server, API manifest, lockfile, README and docs.
@@ -31,6 +35,16 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 5.5 — Two real clients received accepted chat and ordered balls. Nine Phase 5 tests passed including 422, quota and provider failures.
+
+- 5.4 — Local abuse and banter cases, strict JSON, prompt separation and fallback tests passed.
+
+- 5.3 — Groq endpoint, model list and limits reviewed. Four offline gateway tests and API typecheck passed.
+
+- 5.2 — Sliding windows, isolation and Retry-After verified using a fake clock.
+
+- 5.1 — Migration 005 and chat history, auth, validation and live delivery passed.
 
 - 4.4 — Rank order, personal picks, cumulative totals and WebSocket delivery passed.
 
@@ -69,7 +83,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P2 | Match Domain, Ball Model, Scoreboard and Simulator (M2) | 7 | 7 | Completed |
 | P3 | Realtime WebSocket Hub (M3) | 4 | 4 | Completed |
 | P4 | Predictions and Leaderboard (M4) | 4 | 4 | Completed |
-| P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | 5 | 0 | Pending |
+| P5 | Fan Chat, Rate Limiting and AI Moderation (M5) | 5 | 5 | Completed |
 | P6 | AI Commentary and Ask the Match (M6) | 4 | 0 | Pending |
 | P7 | Web Client Core (M7) | 4 | 0 | Pending |
 | P8 | Web Engagement Features and Accessibility (M7) | 5 | 0 | Pending |
@@ -107,11 +121,11 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P4 | 4.2 | Create prediction endpoint with window and lock | 4.1, 1.3 | Completed |
 | P4 | 4.3 | Over-completion scorer | 4.2, 2.5 | Completed |
 | P4 | 4.4 | Leaderboard endpoint and live updates | 4.3 | Completed |
-| P5 | 5.1 | Chat persistence, endpoints and broadcast | 3.3, 1.3 | Pending |
-| P5 | 5.2 | Rate limiter (5 per 10 s per fan) | 5.1 | Pending |
-| P5 | 5.3 | LLM gateway (Groq) with test double | 0.4 | Pending |
-| P5 | 5.4 | Moderation service and 422 integration | 5.2, 5.3 | Pending |
-| P5 | 5.5 | Chat integration tests | 5.4 | Pending |
+| P5 | 5.1 | Chat persistence, endpoints and broadcast | 3.3, 1.3 | Completed |
+| P5 | 5.2 | Rate limiter (5 per 10 s per fan) | 5.1 | Completed |
+| P5 | 5.3 | LLM gateway (Groq) with test double | 0.4 | Completed |
+| P5 | 5.4 | Moderation service and 422 integration | 5.2, 5.3 | Completed |
+| P5 | 5.5 | Chat integration tests | 5.4 | Completed |
 | P6 | 6.1 | Commentary pipeline | 5.3, 3.3 | Pending |
 | P6 | 6.2 | Match statistics query catalog | 2.6 | Pending |
 | P6 | 6.3 | Intent routing and grounded answer composition | 6.2, 5.3 | Pending |
@@ -142,7 +156,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4); see Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5); see Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P5-P13 (33 tasks), starting with 5.1.
+Phases P6-P13 (28 tasks), starting with 6.1.

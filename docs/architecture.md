@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P4 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+Phases P0–P5 exist, including auth, match storage, simulation, scoreboards, HTTP replay and a single-instance WebSocket hub. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
 
 ## Architecture Overview
 ```mermaid
@@ -224,7 +224,7 @@ sequenceDiagram
 ### Replay on connect/reconnect
 The public endpoint accepts a non-negative safe integer `since` (default 0). A future cursor suppresses deliveries through that sequence. The hub subscribes before reading the latest committed sequence, replays through that snapshot in batches of 250, then flushes overlapping live events with duplicate suppression. A gap closes the socket with 1011 so the client can reconnect from its last received sequence.
 
-Only `/ws` accepts upgrades. A supplied Origin must be on the API allow-list (403 otherwise). Unknown matches, invalid parameters and client messages close with 1008. Incoming messages are capped at 1 KiB. Ping checks run every 30 seconds. A missing pong or more than 1 MiB of pending live frames or socket backlog triggers termination. Hub metrics count current connections and queued sends. Shared schemas cover future event types, with ball and leaderboard events active in P4.
+Only `/ws` accepts upgrades. A supplied Origin must be on the API allow-list (403 otherwise). Unknown matches, invalid parameters and client messages close with 1008. Incoming messages are capped at 1 KiB. Ping checks run every 30 seconds. A missing pong or more than 1 MiB of pending live frames or socket backlog triggers termination. Hub metrics count current connections and queued sends. Shared schemas cover future event types, with ball, leaderboard and chat events active in P5.
 
 ```mermaid
 sequenceDiagram
@@ -238,6 +238,10 @@ sequenceDiagram
   H->>C: buffered live balls where seq>lastSent
   H->>H: switch to live mode
 ```
+
+### Fan chat
+
+GET returns the latest 50 messages by default (limit 1–100), oldest first. An authenticated POST consumes a per-user, per-match sliding window slot before validation and moderation. The in-memory limiter applies per instance until P9. Groq receives the text as untrusted JSON with a 1.5 second total deadline, four concurrent calls and one retry for server errors. Missing credentials, overload, invalid verdicts or provider failures leave local rules in effect. Only committed messages reach the hub.
 
 ### Prediction flow
 
@@ -265,7 +269,7 @@ flowchart TD
 | Hub | Registry, replay-then-live, heartbeat, backpressure |
 | Scorer | Idempotent per-over prediction scoring |
 | Limiter | Sliding-window limits via store interface |
-| Moderation | Rules + LLM verdict |
+| Moderation | Local rules plus optional Groq verdict (ADR-009) |
 | Commentary worker | Async per-ball line with fallback |
 | Ask | Intent routing, stats queries, verified answer |
 | LLM gateway | Provider client, timeouts, retries |

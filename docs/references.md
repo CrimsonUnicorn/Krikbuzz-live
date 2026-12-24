@@ -46,6 +46,7 @@ Official documentation links below are the canonical project sites; **confirm ve
 | node-postgres | https://node-postgres.com |
 | Redis | https://redis.io/docs/ |
 | Groq API | https://console.groq.com/docs |
+| Groq chat gateway | [API](https://console.groq.com/docs/api-reference), [models](https://console.groq.com/docs/models), [limits](https://console.groq.com/docs/rate-limits) reviewed 2026-12-24 |
 | Zod | https://zod.dev |
 | Vitest | https://vitest.dev |
 | Docker | https://docs.docker.com |
@@ -64,7 +65,7 @@ Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt]
 Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, ws 8.23.4 and @types/ws 8.18.2 (added 2026-12-23), tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
 
 ## Internal Source Files
-Files marked **(exists)** are in the repo as of the end of Phase 4; all others are **planned**.
+Files marked **(exists)** are in the repo as of the end of Phase 5; all others are **planned**.
 
 | File | Responsibility |
 |---|---|
@@ -88,13 +89,13 @@ Files marked **(exists)** are in the repo as of the end of Phase 4; all others a
 | `scripts/loadtest-ws.mjs` (exists) | Latency and reconnect verification |
 | `apps/api/src/modules/predictions/*`, `004_predictions.sql` (exists) | Locking, scoring and leaderboard |
 | `packages/shared/src/predictions.ts` (exists) | Run buckets and scoring |
+| `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*`, `005_chat.sql` (exists) | Chat, moderation and limits |
+| `apps/api/src/modules/llm/*` (exists) | Groq gateway and fake client |
 
 Planned files:
 
 | File | Responsibility |
 |---|---|
-| `apps/api/src/modules/chat/*`, `moderation/*`, `ratelimit/*` | Chat, moderation, limits |
-| `apps/api/src/modules/llm/*` | LLM gateway |
 | `apps/api/src/modules/commentary/*`, `ask/*`, `summary/*` | AI features |
 | `apps/web/src/lib/useMatchFeed.ts` | Client live feed hook |
 
