@@ -3,14 +3,22 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 8 complete and verified locally. Awaiting approval for Phase 9.
-- **Current phase:** P8 complete (next P9)
-- **Current task:** None. Next is 9.1, Redis pub/sub event bus.
+- **Stage:** Phase 9 complete and verified locally. Awaiting approval for Phase 10.
+- **Current phase:** P9 complete (next P10)
+- **Current task:** None. Next is 10.1, AI innings summary.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
 - **Phase 8 commit:** `feat(web): add predictions, leaderboard, chat, ask and a11y`
-- **Next recommended action:** Review Phase 8 and approve Phase 9.
+- **Next recommended action:** Review Phase 9 and approve Phase 10.
 
 ## Last Session Summary
+2026-12-25 — Completed Phase 9. HAProxy split 50 clients evenly across two APIs. Live p50/p99/max were 21/61/61 ms across 440 samples, and five reconnects preserved ordered sequences. Killing the simulator leader shifted control to the other API. All 82 tests, formatting, lint, typecheck, web build and the local scale image build passed. Hosted verification remains pending.
+
+2026-12-25 — Task 9.3 verified shared Redis windows for chat and Ask across two API instances, including blocked chat attempts, expiry and outage behavior.
+
+2026-12-25 — Task 9.2 verified PostgreSQL advisory-lock takeover after terminating the leader’s database session. Simulator writes use the lock-owning session, and each leader reconciles scoring and commentary on startup.
+
+2026-12-25 — Task 9.1 added Redis match event transport with in-memory fallback. Two API listeners verified cross-instance fan-out and ordered recovery from a Redis subscriber interruption. All 79 tests, web build, lint and typecheck passed. Leader election, shared rate limits and two-instance load verification remain pending.
+
 2026-12-24 — Phase 8 verified locally. All 78 tests, web build, lint, typecheck and formatting passed. Keyboard checks, virtual screen reader review and axe audit passed. Native VoiceOver and NVDA, hosted verification and live Groq checks remain pending. Temporary test servers stopped. Pre-existing lockfile edits remain separate.
 
 2026-12-24 — Phase 7 committed locally as 2cc87c3. All 77 tests, formatting, lint, typecheck and web build passed. Checked auth, mobile and desktop match views, REST score agreement, reconnect, delayed commentary and retry in Chromium against an isolated API. Test servers stopped. Only the shared web dependency belongs to Phase 7 in package-lock.json. Preserve unrelated existing edits.
@@ -32,6 +40,10 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 9 completed the API leader lifecycle, Redis rate-limit store, and the dedicated local Compose stack with HAProxy. Added leader and limiter integration tests and backend distribution checks to the WebSocket load script.
+
+Task 9.1 added `apps/api/src/events/redisBus.ts` and `apps/api/test/redisBus.test.ts`, updated API wiring and the realtime, chat and commentary modules, and added `@redis/client` to the API workspace. The lockfile retains its pre-existing edits.
+
 Phase 8 added prediction, leaderboard, chat and Ask components plus message merging and tests. Updated match views, socket handling, shared styles, accessibility, README and docs.
 
 Phase 7 updated the web manifest, lockfile, app layout, styles, routing and docs. Added components for auth, match scores and delivery history, the API client, session context, feed hook, reducer and tests. The batting table can only identify players already observed facing a delivery.
@@ -47,6 +59,12 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 9.4 — 50 clients across both replicas, 61 ms maximum live latency, five reconnects, and separate process-kill takeover with ordered recovery.
+- 9.3 — Shared chat and Ask limits passed under cross-API concurrency. Verified expiration, isolation, and 503 during Redis interruption.
+- 9.2 — Terminated the PostgreSQL leader session and verified the other API took over simulation and commentary without sequence gaps.
+
+- 9.1 — Redis 7 and PostgreSQL 16 integration passed for balls, chat, commentary, leaderboard, subscriber resubscription and PostgreSQL replay. Full suite passed with 71 API, four web and four shared tests.
 
 - 8.5 — Keyboard flow, virtual screen reader checks and axe passed across 17 panel and viewport combinations. Native screen reader testing remains outstanding.
 
@@ -125,7 +143,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P6 | AI Commentary and Ask the Match (M6) | 4 | 4 | Completed |
 | P7 | Web Client Core (M7) | 4 | 4 | Completed |
 | P8 | Web Engagement Features and Accessibility (M7) | 5 | 5 | Completed |
-| P9 | Horizontal Scale with Redis (G1) | 4 | 0 | Pending |
+| P9 | Horizontal Scale with Redis (G1) | 4 | 4 | Completed |
 | P10 | AI Innings Summary (G2) | 1 | 0 | Pending |
 | P11 | PWA with Offline Scorecard (Bonus) | 2 | 0 | Pending |
 | P12 | Testing, Optimisation and Security Review | 3 | 0 | Pending |
@@ -177,10 +195,10 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P8 | 8.3 | Chat UI | 7.3 | Completed |
 | P8 | 8.4 | Ask the match UI | 7.3 | Completed |
 | P8 | 8.5 | Accessibility and responsive pass | 8.1, 8.2, 8.3, 8.4 | Completed |
-| P9 | 9.1 | Redis pub/sub event bus | 3.3 | Pending |
-| P9 | 9.2 | Leader election for background jobs | 9.1 | Pending |
-| P9 | 9.3 | Redis-backed rate limiter | 9.1, 5.2 | Pending |
-| P9 | 9.4 | Two-instance verification | 9.2, 9.3 | Pending |
+| P9 | 9.1 | Redis pub/sub event bus | 3.3 | Completed |
+| P9 | 9.2 | Leader election for background jobs | 9.1 | Completed |
+| P9 | 9.3 | Redis-backed rate limiter | 9.1, 5.2 | Completed |
+| P9 | 9.4 | Two-instance verification | 9.2, 9.3 | Completed |
 | P10 | 10.1 | Innings summary generation, API and UI | 6.2, 8.5 | Pending |
 | P11 | 11.1 | Manifest, service worker and installability | 8.5 | Pending |
 | P11 | 11.2 | Offline scorecard cache | 11.1 | Pending |
@@ -194,7 +212,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8); see Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8) and 9.1–9.4 (Phase 9). See Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P9-P13 (15 tasks), starting with 9.1.
+Phases P10–P13 (11 tasks), starting with 10.1.

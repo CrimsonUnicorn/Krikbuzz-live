@@ -1,4 +1,5 @@
 import type { Ball, Delivery } from "@krikbuzz/shared";
+import type { PoolClient } from "pg";
 import type { Pool } from "../../db/pool";
 import { HttpError } from "../../plugins/errors";
 
@@ -14,8 +15,9 @@ export async function appendBall<T>(
   db: Pool,
   id: string,
   input: Delivery | Generate<T>,
+  session?: PoolClient,
 ): Promise<Ball> {
-  const client = await db.connect();
+  const client = session ?? (await db.connect());
   try {
     await client.query("BEGIN");
     const cursor = (
@@ -60,10 +62,10 @@ export async function appendBall<T>(
       createdAt: inserted.rows[0]!.created_at.toISOString(),
     };
   } catch (error) {
-    await client.query("ROLLBACK");
+    await client.query("ROLLBACK").catch(() => undefined);
     throw error;
   } finally {
-    client.release();
+    if (!session) client.release();
   }
 }
 

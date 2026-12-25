@@ -1,5 +1,5 @@
 import WebSocket from "ws";
-import type { BallBus } from "../../events/bus";
+import type { MatchBus } from "../../events/bus";
 import type { Hub } from "./hub";
 
 export function heartbeat(hub: Hub) {
@@ -16,8 +16,8 @@ export function heartbeat(hub: Hub) {
     }
   }
 }
-export function startFanout(hub: Hub, bus: BallBus) {
-  const unsubscribe = bus.subscribe((ball) => hub.broadcast(ball));
+export function startFanout(hub: Hub, bus: Pick<MatchBus, "subscribe">) {
+  const unsubscribe = bus.subscribe((event) => hub.broadcast(event));
   const timer = setInterval(() => heartbeat(hub), 30_000);
   timer.unref();
   return () => {

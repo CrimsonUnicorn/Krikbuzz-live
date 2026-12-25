@@ -26,6 +26,8 @@ Each area below must have explicit tests before its phase can complete.
 ## Integration Testing
 Real Postgres test schema. Repos, seq allocation under concurrency, auth/role routes, predictions lock race, scorer idempotence, chat limit + moderation, WS replay/fan-out with fake LLM.
 
+Set `TEST_REDIS_URL` to include `redisBus.test.ts`, `leader.test.ts` and `ratelimit.redis.test.ts` against a dedicated Redis test service. The tests cover two API instances, Redis resubscription and ordered WebSocket replay, PostgreSQL advisory-lock takeover, and shared chat and Ask quotas. The rest of the API suite can run with PostgreSQL alone.
+
 ## End-to-End Testing
 Full flow against a running stack: signup → open WS → receive balls → predict → over completes → leaderboard → chat → ask.
 
@@ -59,6 +61,8 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 ## Performance Verification
 `npm run loadtest:ws -- --url <ws-base> --clients 50`: every ball to every client within 1000 ms (max, not average); report p50/p99; reconnect assertions: no gaps/dupes. The script reads demo history once for its initial cursor. It checks sequence continuity from the start, excludes setup and intentional replay delays from latency, and measures five live balls before the drop and two after catch-up. Connected peers remain timed while others are offline. Inter-client spread uses only the load generator clock.
 
+Use `docker-compose.scale.yml` for the two-replica run. Its HAProxy response header identifies the selected replica. Pass `--expected-backends 2` to assert distribution as well as latency and continuity.
+
 ## Requirement-to-Test Mapping
 | Req | Tests |
 |---|---|
@@ -73,11 +77,15 @@ Full `npm test` and `npm run test:contract` at each phase end. Golden sets: mode
 | M6a | `commentary.test.ts` |
 | M6b | `stats.test.ts`, `ask.test.ts`, `ask.routes.test.ts` |
 | M7 | Manual + accessibility audit |
-| G1 | `redisBus.test.ts`, `leader.test.ts`, two-instance load test |
+| G1 | `redisBus.test.ts`, `leader.test.ts`, `ratelimit.redis.test.ts`, two-instance load test |
 | G2 | `summary.test.ts` |
 | B1 | Offline manual + Lighthouse |
 
 ## Results Log
+- **2026-12-25, Phase 9** — All 82 tests passed (74 API, four web and four shared). Formatting, lint, typecheck, web build and the Compose API image build passed. HAProxy distributed 50 WebSockets evenly across two APIs. At a 2.8 s simulator interval, 440 live samples had p50/p99/max of 21/61/61 ms and maximum inter-client spread of 24 ms. Five clients reconnected with no sequence gaps or duplicates. In a separate check, SIGKILL stopped `api-b`, `api-a` took over, and the disconnected client rejoined from seq 31 and received seq 32–34 in order. The same sequence was verified in PostgreSQL-backed history.
+
+- **2026-12-25, task 9.1** — 71 API, four web and four shared tests passed. Two listeners exchanged balls, chat, commentary and leaderboard updates using Redis 7. One listener’s subscriber disconnected and recovered. Its client replayed the missed ball from PostgreSQL, then received the next live ball in order. Lint, typecheck and web build passed.
+
 - **2026-12-21, Phase 0:** lint, typecheck, build, format:check pass. `npm test`: apps/api 13 tests pass (health 2, config 7, migration runner/test-schema helper 4). DB tests require `docker compose up -d`. Manual: health endpoint, web placeholder page, `db:migrate` idempotency verified.
 
 - **2026-12-22, Phase 1:** lint, typecheck, format:check, build pass. `npm test`: apps/api 40 tests in 7 files (users repo, auth, roles, auth security added). Live smoke of signup, login, `/api/me`, admin seed. `tests/contract` does not exist yet (12.1).

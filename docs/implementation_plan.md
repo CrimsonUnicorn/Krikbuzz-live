@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P8 are implemented; later tasks are **Pending**.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P9 are complete, and P10 through P13 are pending.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -21,7 +21,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P6 | AI Commentary and Ask the Match (M6) | M6a, M6b, C6(ask) | Completed |
 | P7 | Web Client Core (M7) | M7, M3(client) | Completed |
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Completed |
-| P9 | Horizontal Scale with Redis (G1) | G1 | Pending |
+| P9 | Horizontal Scale with Redis (G1) | G1 | Completed |
 | P10 | AI Innings Summary (G2) | G2 | Pending |
 | P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Pending |
 | P12 | Testing, Optimisation and Security Review | Engineering, all | Pending |
@@ -2737,7 +2737,7 @@ fix(web): accessibility and responsive improvements
 ## Phase P9: Horizontal Scale with Redis (G1)
 
 **Phase ID:** P9
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P0–P8 (all mandatory work) complete and verified
 
 ### Objective
@@ -2757,29 +2757,29 @@ Run two API instances with fan-out through Redis pub/sub and single-leader backg
 - docs/troubleshooting.md
 
 ### Phase Verification Commands
-- `docker compose -f docker-compose.scale.yml up`
-- `npm run loadtest:ws against both instances`
+- `docker compose -f docker-compose.scale.yml up --build -d` with `SCALE_JWT_SECRET` set
+- `npm run loadtest:ws -- --url ws://127.0.0.1:4080 --clients 50 --expected-backends 2`
 
 ### Phase Acceptance Criteria
-- [ ] A ball produced on instance A reaches clients on instance B within 1 s
-- [ ] Exactly one simulator and one scorer active
+- [x] A ball produced on instance A reaches clients on instance B within 1 s
+- [x] Exactly one simulator and one scorer active
 
 ### Potential Blockers
 - Duplicate jobs on both instances
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [ ] User approval received to start Phase 10
 
 **Suggested phase commit:** `feat(api): scale WebSocket hub across instances with Redis`
 
 ### Task 9.1: Redis pub/sub event bus
 
-Status: Pending
+Status: Completed
 Dependencies: 3.3
 Requirement Reference: problem.md — G1
 
@@ -2787,14 +2787,15 @@ Requirement Reference: problem.md — G1
 Implement the event bus interface over Redis, selected by REDIS_URL.
 
 #### Checklist
-- [ ] Publish committed balls and other events to a channel per match
-- [ ] Each instance subscribes and fans out to local sockets
-- [ ] Fallback to in-memory when REDIS_URL unset
-- [ ] Reconnect handling
+- [x] Publish committed balls and other events to a channel per match
+- [x] Each instance subscribes and fans out to local sockets
+- [x] Fallback to in-memory when REDIS_URL unset
+- [x] Reconnect handling
 
 #### Files to Create or Modify
-- apps/api/src/events/redisBus.ts (planned)
-- apps/api/test/redisBus.test.ts (planned)
+- `apps/api/src/events/{bus,redisBus}.ts` and `apps/api/src/app.ts`
+- `apps/api/src/modules/{realtime,chat,commentary}/` publisher and subscriber wiring
+- `apps/api/test/{redisBus,commentary}.test.ts`
 
 #### Reference Files
 - problem.md — problem.md — G1
@@ -2806,28 +2807,31 @@ Implement the event bus interface over Redis, selected by REDIS_URL.
 Persist before publish; replay always reads from Postgres so lost pub/sub messages are recoverable by gap detection.
 
 #### Verification
-`npm test -w apps/api -- redisBus`
+Run with local PostgreSQL and Redis. Set `TEST_DATABASE_URL` or `DATABASE_URL` for PostgreSQL, then run `TEST_REDIS_URL=redis://127.0.0.1:6379 npm test -w apps/api -- redisBus`.
 
 #### Acceptance Criteria
-- [ ] Cross-instance delivery verified
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Cross-instance delivery verified
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Redis availability in test environment
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add Redis pub/sub event bus
 
+#### Completion Notes
+2026-12-25 — Two API listeners against Redis 7 and PostgreSQL 16 exchanged balls, chat, commentary and leaderboard events. Cutting one API’s Redis connection closed its WebSockets with 1013. After resubscribing, a client replayed the missed ball from PostgreSQL and continued with the next live sequence. All 79 tests passed. Worker leadership, the shared limiter and the two-instance load test remain pending.
+
 ### Task 9.2: Leader election for background jobs
 
-Status: Pending
+Status: Completed
 Dependencies: 9.1
 Requirement Reference: problem.md — G1
 
@@ -2835,13 +2839,13 @@ Requirement Reference: problem.md — G1
 Ensure only one instance runs the simulator, scorer and commentary workers.
 
 #### Checklist
-- [ ] Postgres advisory lock based leadership
-- [ ] Leader loop with takeover on failure
-- [ ] Gate simulator, scorer, summary and commentary workers
+- [x] Postgres advisory lock based leadership
+- [x] Leader loop with takeover on failure
+- [x] Gate simulator, scorer and commentary workers. The summary worker is added in 10.1.
 
 #### Files to Create or Modify
-- apps/api/src/leader.ts (planned)
-- apps/api/test/leader.test.ts (planned)
+- apps/api/src/leader.ts
+- apps/api/test/leader.test.ts
 
 #### Reference Files
 - problem.md — problem.md — G1
@@ -2853,28 +2857,31 @@ Ensure only one instance runs the simulator, scorer and commentary workers.
 Idempotent jobs are the safety net against brief double leadership.
 
 #### Verification
-`npm test -w apps/api -- leader`
+`TEST_REDIS_URL=redis://127.0.0.1:6379 npm test -w apps/api -- leader` (also set the PostgreSQL test URL).
 
 #### Acceptance Criteria
-- [ ] Killing the leader results in takeover without seq gaps or duplicates
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Terminating the leader’s PostgreSQL session results in takeover without seq gaps or duplicates
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Pooled connections and advisory locks need a dedicated connection
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add leader election for background jobs
 
+#### Completion Notes
+2026-12-25 — Forced loss of the PostgreSQL advisory-lock session moved simulation to the second API. Both WebSocket clients received the complete sequence, and every ball retained one stored commentary row. Targeted Redis, simulator, runner and scorer regression tests passed.
+
 ### Task 9.3: Redis-backed rate limiter
 
-Status: Pending
+Status: Completed
 Dependencies: 9.1, 5.2
 Requirement Reference: problem.md — G1; M5
 
@@ -2882,12 +2889,12 @@ Requirement Reference: problem.md — G1; M5
 Use a Redis store for the chat limit so it is correct across instances.
 
 #### Checklist
-- [ ] RedisRateLimitStore implementing the interface
-- [ ] Atomic sliding window (Lua or sorted set)
-- [ ] Tests
+- [x] RedisRateLimitStore implementing the interface
+- [x] Atomic Lua sliding window using a Redis sorted set
+- [x] Tests
 
 #### Files to Create or Modify
-- apps/api/src/modules/ratelimit/redisStore.ts (planned)
+- apps/api/src/modules/ratelimit/redisStore.ts
 
 #### Reference Files
 - problem.md — problem.md — G1; M5
@@ -2899,28 +2906,31 @@ Use a Redis store for the chat limit so it is correct across instances.
 Keep in-memory fallback.
 
 #### Verification
-`npm test -w apps/api -- ratelimit`
+`TEST_REDIS_URL=redis://127.0.0.1:6379 npm test -w apps/api -- ratelimit redisBus` (also set the PostgreSQL test URL).
 
 #### Acceptance Criteria
-- [ ] 5 per 10 s holds across two instances
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] 5 per 10 s holds across two instances
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(api): add Redis rate limit store
 
+#### Completion Notes
+2026-12-25 — Concurrent chat requests across two APIs shared the five-attempt window, including blocked attempts. Redis-backed Ask limits, per-key isolation, slot expiration, and 503 behavior during a Redis interruption passed.
+
 ### Task 9.4: Two-instance verification
 
-Status: Pending
+Status: Completed
 Dependencies: 9.2, 9.3
 Requirement Reference: problem.md — G1
 
@@ -2928,13 +2938,13 @@ Requirement Reference: problem.md — G1
 Prove scale-out works end to end.
 
 #### Checklist
-- [ ] docker-compose.scale.yml with two API instances and a load balancer
-- [ ] Run ws latency script spreading clients across instances
-- [ ] Record results in docs/testing.md
+- [x] docker-compose.scale.yml with two API instances and a load balancer
+- [x] Run ws latency script spreading clients across instances
+- [x] Record results in docs/testing.md
 
 #### Files to Create or Modify
-- docker-compose.scale.yml (planned)
-- docs/testing.md (planned)
+- `docker-compose.scale.yml`, `docker/scale.Dockerfile` and `docker/scale-haproxy.cfg`
+- `scripts/loadtest-ws.mjs` and `docs/testing.md`
 
 #### Reference Files
 - problem.md — problem.md — G1
@@ -2946,24 +2956,27 @@ Prove scale-out works end to end.
 WebSocket load balancing needs connection-level (not sticky-required) routing since state is in Postgres/Redis.
 
 #### Verification
-`npm run loadtest:ws`
+`npm run loadtest:ws -- --url ws://127.0.0.1:4080 --clients 50 --expected-backends 2`
 
 #### Acceptance Criteria
-- [ ] All clients receive all balls within 1 s across both instances
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] All clients receive all balls within 1 s across both instances
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Local load balancer configuration
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 test: verify two-instance scale-out
+
+#### Completion Notes
+2026-12-25 — HAProxy sent 25 of 50 WebSockets to each API. All 440 measured live deliveries reached clients within 61 ms. Five reconnects preserved sequence order. A separate SIGKILL test verified leadership takeover and ordered delivery after reconnect. All 82 tests, formatting, lint, typecheck and the web and Compose image builds passed.
 
 ---
 

@@ -1,5 +1,5 @@
 import { startFanout } from "./fanout";
-import type { BallBus } from "../../events/bus";
+import type { MatchBus } from "../../events/bus";
 import type { FastifyInstance } from "fastify";
 import { WebSocketServer } from "ws";
 import { z } from "zod";
@@ -17,7 +17,13 @@ const params = z.object({
   since: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().nonnegative()).default(0),
 });
 
-export function attachWebSocket(app: FastifyInstance, db: Pool, origins: string[], bus: BallBus) {
+export function attachWebSocket(
+  app: FastifyInstance,
+  db: Pool,
+  origins: string[],
+  bus: Pick<MatchBus, "subscribe">,
+  feedReady = () => true,
+) {
   const hub = new Hub();
   const stopFanout = startFanout(hub, bus);
   const server = new WebSocketServer({
@@ -53,6 +59,10 @@ export function attachWebSocket(app: FastifyInstance, db: Pool, origins: string[
         return;
       }
       const { matchId, since } = parsed.data;
+      if (!feedReady()) {
+        ws.close(1013, "Feed temporarily unavailable");
+        return;
+      }
       void replay(db, hub, matchId, ws, since).catch((error) => {
         app.log.error(error);
         ws.close(1011, "Feed unavailable");

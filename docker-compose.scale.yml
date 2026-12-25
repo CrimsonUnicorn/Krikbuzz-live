@@ -1,0 +1,56 @@
+name: krikbuzz-scale
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://krikbuzz:krikbuzz@postgres:5432/krikbuzz
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${SCALE_JWT_SECRET:?Set SCALE_JWT_SECRET to a random string of at least 32 characters}
+  SIM_BALL_INTERVAL_MS: ${SCALE_BALL_INTERVAL_MS:-2800}
+  ADMIN_EMAIL: ${SCALE_ADMIN_EMAIL:-}
+  ADMIN_PASSWORD: ${SCALE_ADMIN_PASSWORD:-}
+
+x-api: &api
+  image: krikbuzz-scale-api:local
+  pull_policy: never
+  environment: *api-env
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    extends:
+      file: docker-compose.yml
+      service: postgres
+    ports: !reset []
+  redis:
+    extends:
+      file: docker-compose.yml
+      service: redis
+    ports: !reset []
+  migrate:
+    image: krikbuzz-scale-api:local
+    build:
+      context: .
+      dockerfile: docker/scale.Dockerfile
+    environment: *api-env
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api-a: *api
+  api-b: *api
+  proxy:
+    image: haproxy:3.2-alpine
+    ports:
+      - "127.0.0.1:${SCALE_PORT:-4080}:8080"
+    volumes:
+      - ./docker/scale-haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - api-a
+      - api-b
+
+volumes:
+  postgres-data:

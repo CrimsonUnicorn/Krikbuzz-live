@@ -1,8 +1,7 @@
 import type { Pool } from "../../db/pool";
-import type { BallBus } from "../../events/bus";
+import type { BallBus, MatchBus } from "../../events/bus";
 import { getLatestSeq, listSince } from "../balls/repo";
 import type { LlmClient } from "../llm/client";
-import type { Hub } from "../realtime/hub";
 import { describeBall } from "./prompt";
 
 const capacity = 8;
@@ -12,10 +11,11 @@ export function commentaryWorker(
   db: Pool,
   matchId: string,
   bus: BallBus,
-  hub: Hub,
+  publish: MatchBus["publish"],
   llm: LlmClient | undefined,
   onError: (error: unknown) => void,
   timeoutMs = 1500,
+  signal?: AbortSignal,
 ) {
   let cursor: number | undefined;
   let through = 0;
@@ -32,28 +32,30 @@ WHERE b.match_id=$1 AND b.seq<=$2 AND c.seq IS NULL`,
       );
       cursor = result.rows[0]!.seq;
     }
-    while (cursor < through) {
+    while (cursor < through && !signal?.aborted) {
       const batch = await listSince(db, matchId, cursor, capacity, undefined, through);
       if (!batch.length) throw new Error("Missing commentary delivery");
       for (const ball of batch) {
+        if (signal?.aborted) return;
         const line = await describeBall(
           ball,
           closing || through - ball.seq >= capacity ? undefined : llm,
           timeoutMs,
         );
+        if (signal?.aborted) return;
         const saved = await db.query(
           "INSERT INTO ball_commentary(match_id,seq,text,source) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
           [matchId, ball.seq, line.text, line.source],
         );
         cursor = ball.seq;
-        if (saved.rowCount)
-          hub.broadcast({ type: "commentary", matchId, ballSeq: ball.seq, ...line });
+        if (saved.rowCount && !signal?.aborted)
+          publish({ type: "commentary", matchId, ballSeq: ball.seq, ...line });
       }
     }
   }
   function enqueue(seq: number) {
     through = Math.max(through, seq);
-    if (pending || retry || !through) return;
+    if (pending || retry || !through || signal?.aborted) return;
     pending = Promise.resolve()
       .then(drain)
       .catch((error) => {

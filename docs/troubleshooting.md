@@ -95,6 +95,12 @@ On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for it
 On 2026-12-24, sandboxed connections to both loopback addresses on port 5432 failed with EPERM. The same tests passed with approved local socket access after starting the Compose postgres service.
 The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standalone TypeScript succeeded and the approved build passed unchanged.
 
+### Local Redis verification
+The restricted shell could neither resolve the npm registry nor access the Docker socket. The Redis client installed and the Compose-backed integration test passed with approved network and socket access. The Redis integration test requires `TEST_REDIS_URL` in addition to the PostgreSQL test URL.
+
+### Local scale stack startup and failover
+HAProxy can return 503 during startup before its API health checks pass. Wait for `/api/health` before starting the load test. An admin probe timed out during the forced leader shutdown. Retrying the idempotent `start` probe after the health checks converged confirmed the new leader, and the reconnect delivered the intervening sequence without gaps.
+
 ### Web match metadata
 The match detail response returns the cycle in scoreboard.cycle. The public match metadata omits the internal last_seq cursor. The client obtains its reconnect cursor from the last contiguous ball. Chromium verified a reconnect using since=22 and subsequent catch-up.
 

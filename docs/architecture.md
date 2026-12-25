@@ -207,19 +207,21 @@ Signup creates `fan`. Login/signup issue an HS256 JWT (sub, role, exp). The `aut
 ### Ball lifecycle
 ```mermaid
 sequenceDiagram
-  participant S as Simulator (leader)
+  participant S as Simulator
   participant DB as Postgres
-  participant B as Event bus
+  participant L as Local delivery bus
+  participant B as Match event transport
   participant H as WS hub(s)
   participant C as Clients
   participant K as Scorer
   participant M as Commentary worker
   S->>DB: tx: allocate seq, insert ball, update cursor
-  S->>B: publish ball (after commit)
+  S->>L: publish ball (after commit)
+  L->>B: relay ball
   B->>H: ball
   H->>C: {type:ball, seq}
-  B->>K: ball (score completed over)
-  B->>M: ball (async)
+  L->>K: ball (score completed over)
+  L->>M: ball (async)
   M->>DB: store commentary
   M->>B: commentary event
   B->>H: commentary
@@ -243,6 +245,16 @@ sequenceDiagram
   H->>H: switch to live mode
 ```
 
+### Match event transport
+
+With `REDIS_URL` set, the API connects a Redis publisher and subscriber during startup. The bus publishes balls, commentary, chat and leaderboard events on one channel per match, scoped by `NODE_ENV`. Each API subscribes to that environment’s channels and fans out validated events to its local match rooms. With `REDIS_URL` unset, the same fan-out uses an in-memory bus. The simulator notifies local workers after committing a ball, independent of the WebSocket transport.
+
+A Redis subscriber interruption closes local match sockets with 1013 and the API closes new match sockets with 1013 until the subscription is ready again. Clients recover missed balls through the existing PostgreSQL replay. Redis publication failures are logged after the database write. If a publish failure creates a sequence gap, the next ball triggers the existing reconnect flow.
+
+### Background-job leadership
+
+With Redis configured, each API competes for a PostgreSQL session advisory lock scoped to the current database schema. Only the holder starts the simulator, scoring and commentary workers. Simulator writes use the lock-owning session, so a lost connection also stops its writes. A new leader reconciles pending scores and commentary from stored data before starting the simulator. `/api/health/leader` returns 200 on a ready leader and 503 on a follower. The local HAProxy configuration uses this check for admin simulate requests and `/api/health` for ordinary traffic.
+
 ### Commentary and Ask
 
 The demo worker reads committed deliveries in batches of eight from PostgreSQL. On startup it finds the first delivery without commentary. Only the latest eight pending deliveries qualify for model calls. Older entries, invalid lines and requests exceeding 1.5 seconds use a delivery template. An insert keyed by match and sequence precedes the live commentary frame. HTTP history attaches `commentary: {text, source}` when available.
@@ -253,7 +265,7 @@ Score, run rate and over summaries default to the latest innings. Leaders, bound
 
 ### Fan chat
 
-GET returns the latest 50 messages by default (limit 1–100), oldest first. An authenticated POST consumes a per-user, per-match sliding window slot before validation and moderation. The in-memory limiter applies per instance until P9. Groq receives the text as untrusted JSON with a 1.5 second total deadline, four concurrent calls and one retry for server errors. Missing credentials, overload, invalid verdicts or provider failures leave local rules in effect. Only committed messages reach the hub.
+GET returns the latest 50 messages by default (limit 1–100), oldest first. An authenticated POST consumes a per-user, per-match sliding window slot before validation and moderation. With Redis configured, one atomic operation using Redis time enforces the window across replicas. Ask has a separate per-user Redis window. If the store is unavailable, affected requests return 503 with `Retry-After`. With Redis unset, the API uses in-memory windows. Groq receives the text as untrusted JSON with a 1.5 second total deadline, four concurrent calls and one retry for server errors. Missing credentials, overload, invalid verdicts or provider failures leave local rules in effect. Only committed messages reach the hub.
 
 ### Prediction flow
 

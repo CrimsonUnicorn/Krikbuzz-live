@@ -86,6 +86,10 @@ Files marked **(exists)** are in the repo as of the end of Phase 8; all others a
 | `packages/shared/src/scoreboard.ts` (exists) | Scoreboard calculator |
 | `apps/api/src/modules/matches/routes.ts`, `simulator/routes.ts` (exists) | Public and admin match endpoints |
 | `apps/api/src/events/bus.ts` (exists) | Local delivery events |
+| `apps/api/src/events/redisBus.ts`, `apps/api/test/redisBus.test.ts` (exist) | Redis match event transport and two-listener recovery test |
+| `apps/api/src/leader.ts`, `apps/api/test/leader.test.ts` (exist) | PostgreSQL session advisory-lock leadership and takeover |
+| `apps/api/src/modules/ratelimit/redisStore.ts`, `apps/api/test/ratelimit.redis.test.ts` (exist) | Shared chat and Ask limits |
+| `docker-compose.scale.yml`, `docker/scale.Dockerfile`, `docker/scale-haproxy.cfg` (exist) | Local two-instance stack and leader-aware simulator routing |
 | `apps/api/migrations/002_matches.sql`, `003_balls.sql` (exists) | Squads, seed, cursor and deliveries |
 | `apps/api/src/modules/realtime/*` (exists) | Upgrade, hub, replay, fan-out |
 | `packages/shared/src/events.ts` (exists) | WebSocket schemas |

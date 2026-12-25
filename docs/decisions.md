@@ -103,6 +103,7 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 ## ADR-013: Redis pub/sub and Postgres advisory-lock leader
 - **Status:** Accepted (assumption)
 - **Selected:** Persist to Postgres, then publish to Redis; each instance fans out locally. Replay always reads Postgres. Background jobs (simulator, scorer, commentary, summary) run on the advisory-lock leader and are idempotent.
+- **Implementation:** When Redis is configured, a checked-out PostgreSQL session holds the advisory lock for the database schema. Simulator writes use that same session. A follower returns 503 with `Retry-After` for authenticated simulator controls. The local scale proxy uses `/api/health/leader` to direct those controls to the current leader. The summary worker will use the leader lifecycle when it is added in P10.
 - **Reconsider if:** Redis Streams needed for guaranteed delivery.
 
 ## ADR-014: Deployment topology
@@ -141,6 +142,7 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - **Status:** Accepted (user, 2026-12-21)
 - **Selected:** `POST /api/matches/:id/ask` requires a Bearer token (problem.md does not say otherwise). Per-user limit (default 10/min, `ASK_RATE_LIMIT_MAX`, `ASK_RATE_LIMIT_WINDOW_MS`), plus a global concurrency cap on LLM calls, returns 429 with `Retry-After`. Question length capped. Limiter uses the same store interface as chat (Redis in G1).
 - **Reconsider if:** evidence that tests call `ask` anonymously (ask the user first, Q-07).
+- **Shared rate limits:** Chat and Ask each use an independent Redis sliding window when Redis is configured. If Redis cannot confirm a slot, those endpoints return 503 with `Retry-After`. Single-process mode uses in-memory windows.
 
 ## ADR-020: Render hosting with portability (resolves Q-05)
 - **Status:** Accepted (user, 2026-12-21)
@@ -169,7 +171,7 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 ## ADR-024: WebSocket cursors and event references
 - The public socket defaults to `since=0`, matching the HTTP replay endpoint. A future cursor waits for a larger sequence. Clients should reconnect using their last processed delivery.
 - Follow ADR-015 by reserving `seq` for balls. Commentary references its delivery with `ballSeq`. The database key remains `seq`.
-- Terminate a stalled connection when its pending replay queue or socket backlog exceeds 1 MiB. PostgreSQL remains the durable replay source. One process handles fan-out until P9.
+- Terminate a stalled connection when its pending replay queue or socket backlog exceeds 1 MiB. PostgreSQL remains the durable replay source. Task 9.1 adds cross-instance fan-out when `REDIS_URL` is configured.
 
 ## ADR-025: Prediction settlement and ranking
 - Only fans can submit picks and read personal history. Each completed over has six legal deliveries. An unfinished over at innings end is void along with any unplayed over. A separate voided_at timestamp distinguishes those picks from pending and zero-point scores.

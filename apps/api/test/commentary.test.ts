@@ -16,7 +16,15 @@ it("delivers balls and scores while the model hangs, then persists and broadcast
     .mockResolvedValueOnce("Invented 999 runs")
     .mockResolvedValueOnce("Ravi Lal to Ari Das: 1 run!");
   const errors = vi.fn();
-  const worker = commentaryWorker(db.pool, "demo", bus, hub, { complete: calls }, errors, 900);
+  const worker = commentaryWorker(
+    db.pool,
+    "demo",
+    bus,
+    (event) => hub.broadcast(event),
+    { complete: calls },
+    errors,
+    900,
+  );
   try {
     const ws = open();
     const { frames, sequences } = collect(ws);
@@ -51,7 +59,14 @@ it("delivers balls and scores while the model hangs, then persists and broadcast
 it("recovers a backlog, skipping AI for the oldest entries", async () => {
   const { db, hub, bus, close } = await fixture();
   const complete = vi.fn(async () => "bad\nline");
-  const worker = commentaryWorker(db.pool, "demo", bus, hub, { complete }, console.error);
+  const worker = commentaryWorker(
+    db.pool,
+    "demo",
+    bus,
+    (event) => hub.broadcast(event),
+    { complete },
+    console.error,
+  );
   try {
     for (let i = 0; i < 11; i++) await appendBall(db.pool, "demo", delivery);
     await worker.recover();

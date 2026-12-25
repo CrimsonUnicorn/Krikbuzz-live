@@ -56,6 +56,7 @@ export function startScorer(
   bus: BallBus,
   onLeaderboard: (id: string) => Promise<void>,
   onError: (error: unknown) => void,
+  signal?: AbortSignal,
 ) {
   let pending = Promise.resolve();
   const unsubscribe = bus.subscribe((ball) => {
@@ -69,8 +70,9 @@ export function startScorer(
       return;
     pending = pending
       .then(async () => {
+        if (signal?.aborted) return;
         await settle(db, ball.matchId);
-        if (complete) await onLeaderboard(ball.matchId);
+        if (complete && !signal?.aborted) await onLeaderboard(ball.matchId);
       })
       .catch(onError);
   });

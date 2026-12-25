@@ -7,7 +7,7 @@ import type { Pool } from "../../db/pool";
 import { authenticate } from "../../plugins/auth";
 import { HttpError, parseInput } from "../../plugins/errors";
 import { getLatestSeq } from "../balls/repo";
-import type { Hub } from "../realtime/hub";
+import type { MatchBus } from "../../events/bus";
 
 const body = z.strictObject({
   text: z
@@ -26,7 +26,17 @@ type Match = { Params: { id: string } };
 const path = "/matches/:id/chat";
 export async function chatRoutes(
   app: FastifyInstance,
-  { db, hub, limiter, llm }: { db: Pool; hub: Hub; limiter: RateLimitStore; llm?: LlmClient },
+  {
+    db,
+    publish,
+    limiter,
+    llm,
+  }: {
+    db: Pool;
+    publish: MatchBus["publish"];
+    limiter: RateLimitStore;
+    llm?: LlmClient;
+  },
 ) {
   async function checkMatch(id: string) {
     if (id.includes("\0") || (await getLatestSeq(db, id)) === undefined)
@@ -52,7 +62,7 @@ export async function chatRoutes(
       text,
       createdAt: row.created_at.toISOString(),
     };
-    hub.broadcast({ type: "chat", ...message });
+    publish({ type: "chat", ...message });
     return reply.code(201).send({ message });
   });
   app.get<Match>(path, async (req) => {

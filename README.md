@@ -84,13 +84,34 @@ npm run loadtest:ws -- --url ws://localhost:4000 --clients 50
 
 The public, read-only endpoint is `ws://localhost:4000/ws?matchId=demo&since=0`. Reconnect with the last ball sequence received. Browser origins must appear in `CORS_ORIGINS`. The load test checks ordering, drops a random tenth of clients and verifies catch-up before measuring further live deliveries. Remote latency measurements require synchronized clocks.
 
+### Redis match event bus (tested locally)
+Set `REDIS_URL` to enable cross-instance WebSocket fan-out, PostgreSQL leader election and shared chat and Ask rate limits. Leaving it unset uses in-memory fan-out and rate limits with one simulator per API process.
+
+With the local PostgreSQL and Redis services running, the scale integration tests verify Redis reconnect, leadership takeover and shared quotas. Use a dedicated Redis test service and set `TEST_REDIS_URL` to include these tests in a full run.
+
+```bash
+TEST_REDIS_URL=redis://127.0.0.1:6379 npm test -w apps/api -- redisBus leader ratelimit
+```
+
+### Two API instances behind HAProxy (tested locally)
+
+The scale stack runs migrations, starts both APIs and binds the proxy to `127.0.0.1:4080`. PostgreSQL and Redis are private to the Compose network. The load test requires both APIs to serve WebSocket connections. Optional `SCALE_ADMIN_EMAIL` and `SCALE_ADMIN_PASSWORD` seed an admin for simulator controls through the proxy.
+
+```bash
+export SCALE_JWT_SECRET="$(openssl rand -hex 32)"
+docker compose -f docker-compose.scale.yml up --build -d
+curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4080/api/health
+npm run loadtest:ws -- --url ws://127.0.0.1:4080 --clients 50 --expected-backends 2
+docker compose -f docker-compose.scale.yml down
+```
+
 The contract suite (`npm run test:contract`) is planned for Phase 12.
 
 ## Build and Deployment (planned)
 Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
 
 ## Tested Commands
-All commands in the Installation, Development and Testing sections above were run successfully on 2026-12-22 (end of Phase 1), except `npm run dev:api` and `npm run dev:web`, last run at the end of Phase 0 (2026-12-21). Build/deploy tooling (Dockerfile, Vercel, Render) is not yet created or tested.
+See `docs/testing.md` for the verification history. The production Dockerfile and hosted deployment are planned for Phase 13.
 
 ## Documentation Index
 | Doc | Purpose |

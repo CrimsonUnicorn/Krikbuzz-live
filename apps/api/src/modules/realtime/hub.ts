@@ -17,6 +17,11 @@ export interface Client {
 export class Hub {
   readonly metrics = { connections: 0, sent: 0 };
   readonly rooms = new Map<string, Set<Client>>();
+  disconnect() {
+    for (const room of this.rooms.values()) {
+      for (const { socket } of room) socket.close(1013, "Feed temporarily unavailable");
+    }
+  }
   join(id: string, socket: WebSocket, since: number): Client {
     const room = this.rooms.get(id) ?? new Set<Client>();
     this.rooms.set(id, room);
