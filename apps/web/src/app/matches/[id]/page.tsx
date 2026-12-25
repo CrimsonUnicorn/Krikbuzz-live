@@ -2,6 +2,7 @@
 import { AskPanel } from "../../../components/AskPanel";
 import { ChatPanel } from "../../../components/ChatPanel";
 import { Leaderboard } from "../../../components/Leaderboard";
+import { InningsSummary } from "../../../components/InningsSummary";
 import { PredictionPanel } from "../../../components/PredictionPanel";
 import { useAuth } from "../../../lib/auth";
 import { useState } from "react";
@@ -17,8 +18,19 @@ export default function Page() {
 }
 function MatchCentre({ id }: { id: string }) {
   const { session } = useAuth();
-  const { messages, merge, top, connection, revision, balls, match, status, error, retry } =
-    useMatchFeed(id);
+  const {
+    messages,
+    merge,
+    summaries,
+    top,
+    connection,
+    revision,
+    balls,
+    match,
+    status,
+    error,
+    retry,
+  } = useMatchFeed(id);
   const [panel, select] = useState("feed");
   const score = computeScoreboard(balls);
   const innings = balls.filter((b) => b.innings === score.innings);
@@ -99,6 +111,11 @@ function MatchCentre({ id }: { id: string }) {
                 <Leaderboard path={path + "/leaderboard"} top={top} connection={connection} />
               </div>
               <div hidden={panel !== "feed" && panel !== "stats"}>
+                <InningsSummary
+                  path={path + "/summaries"}
+                  live={summaries}
+                  connection={connection}
+                />
                 <BallFeed balls={innings} />
               </div>
               <div hidden={panel !== "predict"}>

@@ -100,12 +100,8 @@ Files marked **(exists)** are in the repo as of the end of Phase 8; all others a
 | `apps/api/src/modules/llm/*` (exists) | Groq gateway and fake client |
 | `apps/api/src/modules/commentary/*`, `006_commentary.sql` (exists) | Delivery commentary, fallback and recovery |
 | `apps/api/src/modules/ask/*` (exists) | Intent routing, stats and verified answers |
-
-Planned files:
-
-| File | Responsibility |
-|---|---|
-| `apps/api/src/modules/summary/*` | AI features |
+| `apps/api/src/modules/summary/*`, `apps/api/migrations/007_summaries.sql`, `apps/api/test/summary.test.ts` (exist) | Completed innings detection, grounded generation and summary history |
+| `apps/web/src/components/InningsSummary.tsx`, `apps/web/src/lib/summaries.ts` (exist) | Live highlights and HTTP history merge |
 
 ## Requirement to Implementation Reference
 See the traceability table in [plan.md §12](plan.md) and task IDs in [implementation_plan.md](implementation_plan.md).

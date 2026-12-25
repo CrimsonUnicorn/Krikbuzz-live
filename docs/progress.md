@@ -3,14 +3,16 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 9 complete and verified locally. Awaiting approval for Phase 10.
-- **Current phase:** P9 complete (next P10)
-- **Current task:** None. Next is 10.1, AI innings summary.
+- **Stage:** Phase 10 complete and verified locally. Awaiting approval for Phase 11.
+- **Current phase:** P10 complete (next P11)
+- **Current task:** None. Next is 11.1, PWA manifest, service worker and installability.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Phase 8 commit:** `feat(web): add predictions, leaderboard, chat, ask and a11y`
-- **Next recommended action:** Review Phase 9 and approve Phase 10.
+- **Latest phase commit:** `9e7f60e feat(api): scale WebSocket hub across instances with Redis`
+- **Next recommended action:** Review Phase 10 and approve Phase 11.
 
 ## Last Session Summary
+2026-12-25 — Committed Phase 9 as `9e7f60e` and completed Phase 10. Added three grounded highlights per completed innings, with verified wording, template fallback and HTTP history. All 86 tests, formatting, lint, typecheck and web build passed. Chromium verified live highlights at 360 px and desktop reload. Live Groq and hosted verification remain pending.
+
 2026-12-25 — Completed Phase 9. HAProxy split 50 clients evenly across two APIs. Live p50/p99/max were 21/61/61 ms across 440 samples, and five reconnects preserved ordered sequences. Killing the simulator leader shifted control to the other API. All 82 tests, formatting, lint, typecheck, web build and the local scale image build passed. Hosted verification remains pending.
 
 2026-12-25 — Task 9.3 verified shared Redis windows for chat and Ask across two API instances, including blocked chat attempts, expiry and outage behavior.
@@ -40,6 +42,8 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 10 added migration 007, the summary worker and public endpoint, the match-feed highlights card, and persistence and merge tests. Reused rankings and number verification from Ask.
+
 Phase 9 completed the API leader lifecycle, Redis rate-limit store, and the dedicated local Compose stack with HAProxy. Added leader and limiter integration tests and backend distribution checks to the WebSocket load script.
 
 Task 9.1 added `apps/api/src/events/redisBus.ts` and `apps/api/test/redisBus.test.ts`, updated API wiring and the realtime, chat and commentary modules, and added `@redis/client` to the API workspace. The lockfile retains its pre-existing edits.
@@ -59,6 +63,8 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 10.1 — Verified idempotent migration, stored innings completion and recovery, exactly three highlights, fallback and ordered delivery. The final ball reached clients while the fake model was pending. Chromium verified live delivery and history after reload.
 
 - 9.4 — 50 clients across both replicas, 61 ms maximum live latency, five reconnects, and separate process-kill takeover with ordered recovery.
 - 9.3 — Shared chat and Ask limits passed under cross-API concurrency. Verified expiration, isolation, and 503 during Redis interruption.
@@ -144,7 +150,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P7 | Web Client Core (M7) | 4 | 4 | Completed |
 | P8 | Web Engagement Features and Accessibility (M7) | 5 | 5 | Completed |
 | P9 | Horizontal Scale with Redis (G1) | 4 | 4 | Completed |
-| P10 | AI Innings Summary (G2) | 1 | 0 | Pending |
+| P10 | AI Innings Summary (G2) | 1 | 1 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | 2 | 0 | Pending |
 | P12 | Testing, Optimisation and Security Review | 3 | 0 | Pending |
 | P13 | Deployment and Final Documentation | 5 | 0 | Pending |
@@ -199,7 +205,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P9 | 9.2 | Leader election for background jobs | 9.1 | Completed |
 | P9 | 9.3 | Redis-backed rate limiter | 9.1, 5.2 | Completed |
 | P9 | 9.4 | Two-instance verification | 9.2, 9.3 | Completed |
-| P10 | 10.1 | Innings summary generation, API and UI | 6.2, 8.5 | Pending |
+| P10 | 10.1 | Innings summary generation, API and UI | 6.2, 8.5 | Completed |
 | P11 | 11.1 | Manifest, service worker and installability | 8.5 | Pending |
 | P11 | 11.2 | Offline scorecard cache | 11.1 | Pending |
 | P12 | 12.1 | Contract test suite | 8.5 | Pending |
@@ -212,7 +218,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8) and 9.1–9.4 (Phase 9). See Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8), 9.1–9.4 (Phase 9) and 10.1 (Phase 10). See Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P10–P13 (11 tasks), starting with 10.1.
+Phases P11–P13 (10 tasks), starting with 11.1.

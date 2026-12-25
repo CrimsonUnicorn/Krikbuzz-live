@@ -101,6 +101,9 @@ The restricted shell could neither resolve the npm registry nor access the Docke
 ### Local scale stack startup and failover
 HAProxy can return 503 during startup before its API health checks pass. Wait for `/api/health` before starting the load test. An admin probe timed out during the forced leader shutdown. Retrying the idempotent `start` probe after the health checks converged confirmed the new leader, and the reconnect delivered the intervening sequence without gaps.
 
+### Chromium runtime for local verification
+The Codespace lacked Chromium runtime libraries, starting with `libatk-1.0.so.0`. Extracting the missing Ubuntu packages in a temporary directory and setting `LD_LIBRARY_PATH` for the smoke test let Chromium launch. The 360 px live update and desktop reload checks passed with the production build.
+
 ### Web match metadata
 The match detail response returns the cycle in scoreboard.cycle. The public match metadata omits the internal last_seq cursor. The client obtains its reconnect cursor from the last contiguous ball. Chromium verified a reconnect using since=22 and subsequent catch-up.
 

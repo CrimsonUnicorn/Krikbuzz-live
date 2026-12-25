@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P9 are complete, and P10 through P13 are pending.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P10 are complete, and P11 through P13 are pending.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -22,7 +22,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P7 | Web Client Core (M7) | M7, M3(client) | Completed |
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Completed |
 | P9 | Horizontal Scale with Redis (G1) | G1 | Completed |
-| P10 | AI Innings Summary (G2) | G2 | Pending |
+| P10 | AI Innings Summary (G2) | G2 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Pending |
 | P12 | Testing, Optimisation and Security Review | Engineering, all | Pending |
 | P13 | Deployment and Final Documentation | Deployment, all | Pending |
@@ -2773,7 +2773,7 @@ Run two API instances with fan-out through Redis pub/sub and single-leader backg
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] User approval received to start Phase 10
+- [x] User approval received to start Phase 10
 
 **Suggested phase commit:** `feat(api): scale WebSocket hub across instances with Redis`
 
@@ -2983,7 +2983,7 @@ test: verify two-instance scale-out
 ## Phase P10: AI Innings Summary (G2)
 
 **Phase ID:** P10
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P0–P8 complete (mandatory first); P9 complete or explicitly deferred
 
 ### Objective
@@ -3005,25 +3005,25 @@ When an innings ends, generate and publish a grounded summary with exactly 3 hig
 - `npm test -w apps/api -- summary`
 
 ### Phase Acceptance Criteria
-- [ ] Summary has 3 highlights and facts match stored data
-- [ ] Failure falls back to template highlights
+- [x] Summary has 3 highlights and facts match stored data
+- [x] Failure falls back to template highlights
 
 ### Potential Blockers
 - LLM hallucinated numbers
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [ ] User approval received to start Phase 11
 
 **Suggested phase commit:** `feat: add AI innings summary`
 
 ### Task 10.1: Innings summary generation, API and UI
 
-Status: Pending
+Status: Completed
 Dependencies: 6.2, 8.5
 Requirement Reference: problem.md — G2
 
@@ -3031,17 +3031,17 @@ Requirement Reference: problem.md — G2
 Create 3 highlights per innings from computed stats, publish and display them.
 
 #### Checklist
-- [ ] Migration innings_summaries(match_id, cycle, innings, highlights jsonb)
-- [ ] Detect innings end and gather stats (top scorer, best bowler, key over)
-- [ ] LLM phrasing with number verification and template fallback
-- [ ] GET /api/matches/:id/summaries and WS {type:'summary'}
-- [ ] Summary card in the web UI
+- [x] Migration innings_summaries(match_id, cycle, innings, highlights jsonb)
+- [x] Detect innings end and gather stats (top scorer, best bowler, key over)
+- [x] LLM phrasing with number verification and template fallback
+- [x] GET /api/matches/:id/summaries and WS {type:'summary'}
+- [x] Summary card in the web UI
 
 #### Files to Create or Modify
-- apps/api/migrations/007_summaries.sql (planned)
-- apps/api/src/modules/summary/worker.ts (planned)
-- apps/api/test/summary.test.ts (planned)
-- apps/web/src/components/InningsSummary.tsx (planned)
+- apps/api/migrations/007_summaries.sql
+- apps/api/src/modules/summary/{worker,repo,routes,highlights}.ts and app.ts
+- apps/api/test/summary.test.ts
+- apps/web/src/components/InningsSummary.tsx and the match feed
 
 #### Reference Files
 - problem.md — problem.md — G2
@@ -3056,23 +3056,26 @@ Reuse verification logic from Ask the match. Idempotent per innings.
 `npm test -w apps/api -- summary; manual check`
 
 #### Acceptance Criteria
-- [ ] Exactly 3 highlights
-- [ ] Numbers match stats
-- [ ] Generated once per innings
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Exactly 3 highlights
+- [x] Numbers match stats
+- [x] Generated once per innings
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat: add AI innings summary
+
+#### Completion Notes
+2026-12-25 — Completed innings produce exactly three highlights stored by match, cycle and innings. Fake model responses and template fallback were verified, together with WebSocket delivery, HTTP history and browser reload. All 86 tests passed, plus formatting, lint, typecheck and the web build. Chromium verified live highlighting at 360 px and restoration at 1280 px.
 
 ---
 

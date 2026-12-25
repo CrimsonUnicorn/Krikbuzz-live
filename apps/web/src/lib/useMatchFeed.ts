@@ -1,10 +1,11 @@
 "use client";
 import { mergeMessages } from "./chat";
 import { useReducer, useEffect, useState } from "react";
-import { matchEventSchema, type MatchEvent } from "@krikbuzz/shared";
+import { matchEventSchema, type InningsSummary, type MatchEvent } from "@krikbuzz/shared";
 import { api, matchInfo, type Match, ApiError } from "./api";
 import { getConfig } from "./config";
 import { attachLines, type Delivery, emptyFeed, feedReducer, socketUrl } from "./feedReducer";
+import { mergeSummaries } from "./summaries";
 
 type Status = "loading" | "live" | "reconnecting" | "offline" | "error";
 interface View {
@@ -15,6 +16,7 @@ interface View {
 }
 export function useMatchFeed(id: string) {
   const [messages, merge] = useReducer(mergeMessages, []);
+  const [summaries, setSummaries] = useState<InningsSummary[]>([]);
   const [connection, reconnect] = useState(0);
   const [top, setTop] = useState<Extract<MatchEvent, { type: "leaderboard" }>["top"]>();
   const [revision, refresh] = useState(0);
@@ -132,6 +134,10 @@ export function useMatchFeed(id: string) {
               refresh((v) => v + 1);
               return;
             }
+            if (event.type === "summary") {
+              setSummaries((current) => mergeSummaries(current, [event]));
+              return;
+            }
             if (event.type !== "ball") return;
             feed = feedReducer(feed, [event]);
             if (feed.pending.size) {
@@ -182,6 +188,7 @@ export function useMatchFeed(id: string) {
   return {
     ...view,
     messages,
+    summaries,
     merge,
     top,
     connection,

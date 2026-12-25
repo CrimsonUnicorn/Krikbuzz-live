@@ -30,7 +30,7 @@ function render(f: Facts): string {
       return `${f.names.join(", ")} ${f.names.length === 1 ? "leads" : "are tied"} with ${count(f.value, units[f.intent])}.`;
   }
 }
-export function verifiedNumbers(answer: string, facts: Facts) {
+export function verifiedNumbers(answer: string, facts: Record<string, unknown>) {
   const values = new Set(
     Object.values(facts)
       .filter((v) => typeof v === "number" || typeof v === "string")

@@ -97,13 +97,14 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 - **Status:** Accepted (assumption)
 - **Alternatives:** Free-form text-to-SQL; RAG over ball rows.
 - **Selected:** LLM maps question to `{intent, params}` from a closed enum or `unsupported`. Server runs deterministic queries. Answer phrased from the returned data; every number must appear in the data else a template answer is used. Reuse for G2 summaries.
+- **G2 implementation:** Reuse the batting and bowling rankings and number verification. The model picks one preverified sentence for each highlight. Tied players share the lead. The key over is the earliest highest-scoring over, counting extras. Historical recovery uses deterministic templates.
 - **Trade-offs:** Smaller question coverage; safer against invented numbers and SQL injection.
 - **Reconsider if:** evaluators ask unsupported but legitimate questions often.
 
 ## ADR-013: Redis pub/sub and Postgres advisory-lock leader
 - **Status:** Accepted (assumption)
 - **Selected:** Persist to Postgres, then publish to Redis; each instance fans out locally. Replay always reads Postgres. Background jobs (simulator, scorer, commentary, summary) run on the advisory-lock leader and are idempotent.
-- **Implementation:** When Redis is configured, a checked-out PostgreSQL session holds the advisory lock for the database schema. Simulator writes use that same session. A follower returns 503 with `Retry-After` for authenticated simulator controls. The local scale proxy uses `/api/health/leader` to direct those controls to the current leader. The summary worker will use the leader lifecycle when it is added in P10.
+- **Implementation:** When Redis is configured, a checked-out PostgreSQL session holds the advisory lock for the database schema. Simulator writes use that same session. A follower returns 503 with `Retry-After` for authenticated simulator controls. The local scale proxy uses `/api/health/leader` to direct those controls to the current leader. Summary recovery runs on leader acquisition.
 - **Reconsider if:** Redis Streams needed for guaranteed delivery.
 
 ## ADR-014: Deployment topology
@@ -112,7 +113,7 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 
 ## ADR-015: Additional WebSocket message types on `/ws`
 - **Status:** Accepted (user, 2026-12-21) with risk RK-04
-- **Selected:** One shared `/ws` carries `ball`, `commentary`, `chat`, `leaderboard`, `summary` (and other match events) with distinct `type`s and defined payload schemas (architecture.md). Only `ball` events have the ball payload, carry `seq` and take part in strict ordering/replay. Reconnecting clients receive missed balls in order before any live ball. Replay covers balls only; chat/leaderboard/commentary are recovered through their REST endpoints.
+- **Selected:** One shared `/ws` carries `ball`, `commentary`, `chat`, `leaderboard`, `summary` (and other match events) with distinct `type`s and defined payload schemas (architecture.md). Only `ball` events have the ball payload, carry `seq` and take part in strict ordering/replay. Reconnecting clients receive missed balls in order before any live ball. Chat, leaderboard, commentary and summary history use their REST endpoints.
 - **Reconsider if:** contract tests fail on non-ball messages. Ask the user before adding an `events=` filter.
 
 ---

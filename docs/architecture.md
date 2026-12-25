@@ -150,7 +150,7 @@ erDiagram
     int innings
     json highlights }
 ```
-Key constraints: `balls` PK (match_id, seq); `predictions` UNIQUE (user_id, match_id, cycle, innings, over); `users.email` unique (case-insensitive); `users.role` in (`fan`,`admin`). Teams and players are fictional.
+Key constraints: `balls` PK (match_id, seq); `predictions` UNIQUE (user_id, match_id, cycle, innings, over); `innings_summaries` PK (match_id, cycle, innings) with exactly three highlight strings; `users.email` unique (case-insensitive); `users.role` in (`fan`,`admin`). Teams and players are fictional.
 
 ## API Contracts
 All under `/api`, JSON. `✱` = contract line from problem.md; others are additions.
@@ -171,7 +171,7 @@ All under `/api`, JSON. `✱` = contract line from problem.md; others are additi
 | GET `/api/matches/:id/chat?limit=` | none | – | `{messages}` |
 | POST `/api/matches/:id/ask` ✱ | bearer (required, ADR-019) | `{question}` | `{answer}`; 429 when rate limited |
 | POST `/api/matches/:id/simulate` ✱ | admin | `{action?}` | `{ok,...}` |
-| GET `/api/matches/:id/summaries` | none | – | `{summaries}` (G2) |
+| GET `/api/matches/:id/summaries` | none | – | `{summaries:[{cycle,innings,highlights:[3 strings]}]}` newest cycle and innings first, `404` for an unknown match |
 
 Replay captures the latest sequence before reading. By default it streams all matching rows in batches of 1,000 in a single JSON response. Optional `limit=1..1000` requests a page with `nextSince` (null at the end). Missing `since` defaults to zero.
 
@@ -192,7 +192,7 @@ Auth status codes: signup 201 (409 `EMAIL_TAKEN`), login 200 (401 `INVALID_CREDE
 | `commentary` | `{type, matchId, ballSeq, text, source:"llm"\|"template"}` (`ballSeq` = the ball it describes) | not replayed; backfilled via balls API |
 | `chat` | `{type, id, matchId, user:{id,name}, text, createdAt}` | not replayed; history via `GET chat` |
 | `leaderboard` | `{type, matchId, top:[{rank,userId,name,points}]}` | not replayed; `GET leaderboard` |
-| `summary` | `{type, matchId, cycle, innings, highlights:[3 strings]}` (G2) | via `GET summaries` |
+| `summary` | `{type, matchId, cycle, innings, highlights:[3 strings]}` | HTTP recovery via `GET summaries` |
 
 Rules: only `ball` frames participate in the strict sequence. On connect the server sends every ball with `seq > since` in order, then live balls; non-ball frames never affect ball ordering. Clients are read-only on the socket and post via REST.
 
@@ -253,7 +253,7 @@ A Redis subscriber interruption closes local match sockets with 1013 and the API
 
 ### Background-job leadership
 
-With Redis configured, each API competes for a PostgreSQL session advisory lock scoped to the current database schema. Only the holder starts the simulator, scoring and commentary workers. Simulator writes use the lock-owning session, so a lost connection also stops its writes. A new leader reconciles pending scores and commentary from stored data before starting the simulator. `/api/health/leader` returns 200 on a ready leader and 503 on a follower. The local HAProxy configuration uses this check for admin simulate requests and `/api/health` for ordinary traffic.
+With Redis configured, each API competes for a PostgreSQL session advisory lock scoped to the current database schema. Only the holder starts the simulator, scoring, commentary and summary workers. Simulator writes use the lock-owning session, so a lost connection also stops its writes. A new leader reconciles pending scores and queues commentary and summary recovery from stored data. `/api/health/leader` returns 200 on a ready leader and 503 on a follower. The local HAProxy configuration uses this check for admin simulate requests and `/api/health` for ordinary traffic.
 
 ### Commentary and Ask
 
@@ -262,6 +262,12 @@ The demo worker reads committed deliveries in batches of eight from PostgreSQL. 
 Ask shares the Groq client with moderation and commentary. It caps questions at 500 characters, waits up to two seconds for classification and falls back to local patterns on model failure. The model can select a statistic and explicit scope. Only server templates render answers, with a final number check. Unsupported requests and missing data return a refusal. Provider saturation and user limits return 429.
 
 Score, run rate and over summaries default to the latest innings. Leaders, boundary counts and the last wicket default to the visible match cycle. Explicit innings scope narrows the data. Ties include all leaders. Run-outs do not count towards bowling wickets.
+
+### Innings summaries
+
+The background worker checks committed deliveries for 120 legal balls, ten wickets or a successful chase. It recovers completed innings from prior cycles when the API starts or takes leadership. An admin reset leaves unfinished innings out of the summary history.
+
+Each summary lists the leading batter, the leading bowler and the highest-scoring over, with all tied players included. The highest-scoring over includes extras and uses the first over when runs are tied. The model chooses among sentences populated from stored facts. The worker verifies the wording and numbers, uses templates for invalid or late responses and uses templates for historical recovery. It persists one row per innings before publishing the live event. The match feed shows the latest two completed innings and refreshes summary history after reconnect.
 
 ### Fan chat
 

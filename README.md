@@ -74,6 +74,14 @@ Send a bearer token and `{"question":"Who is the top scorer?"}` to `POST /api/ma
 npm test -w apps/api -- commentary ask stats
 ```
 
+### Innings highlights (tested locally with fake model responses)
+
+After a completed innings, the match feed shows three highlights covering the leading batter, leading bowler and highest-scoring over. The API stores each summary and sends it over WebSocket. Refreshing the page reloads completed summaries from `GET /api/matches/:id/summaries`. Without model credentials or when a completion fails validation, the API uses the same stored facts to fill templates.
+
+```bash
+npm test -w apps/api -- summary
+```
+
 ### WebSocket verification (tested locally)
 With the API running, use a second terminal.
 

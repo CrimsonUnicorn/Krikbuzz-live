@@ -81,13 +81,16 @@ export async function stats(db: Pool, id: string, { intent, params, lastComplete
       return { ...scope, intent, over, runs, wickets, legalBalls };
     }
     default: {
-      const leaders = rank(balls, intent);
+      const leaders = rankDeliveries(balls, intent);
       return leaders ? { ...scope, intent, ...leaders } : null;
     }
   }
 }
 
-function rank(balls: Ball[], intent: "topScorer" | "topWicketTaker" | "mostSixes" | "mostFours") {
+export function rankDeliveries(
+  balls: Ball[],
+  intent: "topScorer" | "topWicketTaker" | "mostSixes" | "mostFours",
+) {
   const totals = new Map<number, { name: string; value: number }>();
   for (const b of balls) {
     const player = intent === "topWicketTaker" ? b.bowler : b.batter;

@@ -20,6 +20,8 @@ import { matchRoutes } from "./modules/matches/routes";
 import { attachWebSocket } from "./modules/realtime/server";
 import { createRunner } from "./modules/simulator/runner";
 import { simulateRoutes, simulatorUnavailable } from "./modules/simulator/routes";
+import { summaryRoutes } from "./modules/summary/routes";
+import { summaryWorker } from "./modules/summary/worker";
 import { userRoutes } from "./modules/users/routes";
 import { registerAuth } from "./plugins/auth";
 import { registerHttpSecurity } from "./plugins/cors";
@@ -45,6 +47,7 @@ export function buildApp(
   app.register(authRoutes, { prefix: "/api/auth", db, now });
   app.register(userRoutes, { prefix: "/api", db });
   app.register(matchRoutes, { prefix: "/api", db });
+  app.register(summaryRoutes, { prefix: "/api", db });
   app.register(predictionRoutes, { prefix: "/api", db });
   const redis =
     config.redisUrl &&
@@ -99,6 +102,15 @@ export function buildApp(
     limiter: limiter("chat", config.chatRateLimit),
   });
   function createJobs(signal?: AbortSignal) {
+    const summary = summaryWorker(
+      db,
+      runner.id,
+      runner.bus,
+      events.publish,
+      client,
+      (error) => app.log.error(error),
+      signal,
+    );
     const commentary = commentaryWorker(
       db,
       runner.id,
@@ -128,10 +140,11 @@ export function buildApp(
       async recover() {
         await settle(db);
         await commentary.recover();
+        summary.recover();
       },
       async stop() {
         await runner.stop();
-        await Promise.all([stopScorer(), commentary.stop()]);
+        await Promise.all([stopScorer(), commentary.stop(), summary.stop()]);
       },
     };
   }

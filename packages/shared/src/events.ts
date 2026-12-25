@@ -32,6 +32,13 @@ export const ballSchema = z.strictObject({
     .nullable(),
 }) satisfies z.ZodType<Ball>;
 
+export const inningsSummarySchema = z.strictObject({
+  cycle: positive,
+  innings: positive,
+  highlights: z.tuple([id, id, id]),
+});
+export type InningsSummary = z.infer<typeof inningsSummarySchema>;
+
 export const matchEventSchema = z.discriminatedUnion("type", [
   ballSchema,
   z.strictObject({
@@ -57,9 +64,7 @@ export const matchEventSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("summary"),
     matchId: id,
-    cycle: positive,
-    innings: positive,
-    highlights: z.array(id).length(3),
+    ...inningsSummarySchema.shape,
   }),
 ]);
 export type MatchEvent = z.infer<typeof matchEventSchema>;

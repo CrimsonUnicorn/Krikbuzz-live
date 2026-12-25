@@ -751,6 +751,19 @@ ol {
   opacity: 1;
   cursor: default;
 }
+.innings-summary {
+  margin-bottom: 16px;
+}
+.innings-summary [aria-live] {
+  display: grid;
+  gap: 16px;
+}
+.innings-summary ul {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-inline-start: 22px;
+}
 .action {
   display: inline-flex;
   align-items: center;
