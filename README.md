@@ -135,6 +135,7 @@ See `docs/testing.md` for the verification history. The production Dockerfile an
 |---|---|
 | [problem.md](problem.md) | Requirements (source of truth) |
 | [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | AI agent workflow |
+| [AI_USAGE_LOG.md](AI_USAGE_LOG.md) | Project owner decisions, development assistance, and in-app AI use |
 | [docs/plan.md](docs/plan.md) | Scope, risks, traceability |
 | [docs/implementation_plan.md](docs/implementation_plan.md) | Phases and tasks |
 | [docs/architecture.md](docs/architecture.md) | Design, API, schema |
