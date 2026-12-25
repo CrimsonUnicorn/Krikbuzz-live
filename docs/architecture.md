@@ -201,7 +201,13 @@ Signup creates `fan`. Login/signup issue an HS256 JWT (sub, role, exp). The `aut
 
 ## State Management
 - Server: Postgres is the only source of truth; in-memory caches are rebuildable.
-- Client: reducer keyed by seq; scoreboard derived using shared `computeScoreboard`; auth in a context with localStorage persistence; offline cache (P11) for last state.
+- Client: reducer keyed by sequence, using the shared `addDelivery` fold. Auth remains in its own localStorage-backed context. The offline cache stores a separate, versioned public snapshot per match with both innings totals, up to 200 recent balls, and the last contiguous sequence.
+
+### Installed app and offline scorecard
+
+The production Next.js app serves a manifest and registers a native service worker. The worker caches public match documents and their hashed Next.js assets. Navigation tries the network first, then falls back to a cached document or the offline page. The installed start URL is `/matches/demo`. The worker bypasses API and WebSocket traffic, authenticated requests and non-GET requests. It fetches cached documents without credentials.
+
+`localStorage` retains the public scores, cursor and recent balls. Both innings totals are stored separately from the bounded ball list so that trimming a long innings preserves the score, run rate and target. A disconnect reveals a read-only view. On reconnect the client sends the saved cursor as `since` and applies each missing ball through the normal reducer.
 
 ## Data Flow
 ### Ball lifecycle

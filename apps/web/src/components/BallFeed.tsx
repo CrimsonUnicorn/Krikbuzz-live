@@ -34,7 +34,7 @@ export function Over({ balls }: { balls: Ball[] }) {
   );
 }
 
-const Row = memo(function Row({ ball: b }: { ball: Delivery }) {
+const Row = memo(function Row({ ball: b, commentary }: { ball: Delivery; commentary: boolean }) {
   const label = b.over - 1 + "." + (b.legalBallsInOver + Number(!b.isLegal));
   return (
     <li data-seq={b.seq}>
@@ -44,15 +44,23 @@ const Row = memo(function Row({ ball: b }: { ball: Delivery }) {
         <strong>
           {b.bowler.name} to {b.batter.name}
         </strong>
-        <p data-source={b.commentary?.source}>
-          {b.commentary?.text.replace(b.bowler.name + " to " + b.batter.name + ": ", "") ??
-            "Commentary pending…"}
-        </p>
+        {commentary && (
+          <p data-source={b.commentary?.source}>
+            {b.commentary?.text.replace(b.bowler.name + " to " + b.batter.name + ": ", "") ??
+              "Commentary pending…"}
+          </p>
+        )}
       </div>
     </li>
   );
 });
-export function BallFeed({ balls }: { balls: Delivery[] }) {
+export function BallFeed({
+  balls,
+  commentary = true,
+}: {
+  balls: Delivery[];
+  commentary?: boolean;
+}) {
   const groups = new Map<number, Delivery[]>();
   for (const ball of balls.slice(-60).reverse()) {
     const over = groups.get(ball.over) ?? [];
@@ -71,7 +79,7 @@ export function BallFeed({ balls }: { balls: Delivery[] }) {
               <h3>Over {over}</h3>
               <ol>
                 {deliveries.map((ball) => (
-                  <Row key={ball.seq} ball={ball} />
+                  <Row key={ball.seq} ball={ball} commentary={commentary} />
                 ))}
               </ol>
             </div>

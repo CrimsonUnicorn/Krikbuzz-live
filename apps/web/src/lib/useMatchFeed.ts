@@ -1,16 +1,25 @@
 "use client";
 import { mergeMessages } from "./chat";
 import { useReducer, useEffect, useState } from "react";
-import { matchEventSchema, type InningsSummary, type MatchEvent } from "@krikbuzz/shared";
+import {
+  emptyScoreboard,
+  matchEventSchema,
+  type InningsSummary,
+  type MatchEvent,
+} from "@krikbuzz/shared";
 import { api, matchInfo, type Match, ApiError } from "./api";
 import { getConfig } from "./config";
 import { attachLines, type Delivery, emptyFeed, feedReducer, socketUrl } from "./feedReducer";
 import { mergeSummaries } from "./summaries";
+import { readScorecard, saveScorecard } from "./offlineStore";
 
 type Status = "loading" | "live" | "reconnecting" | "offline" | "error";
 interface View {
   match?: Match;
   balls: Delivery[];
+  score: ReturnType<typeof emptyScoreboard>;
+  first?: ReturnType<typeof emptyScoreboard>;
+  savedAt?: number;
   status: Status;
   error?: string;
 }
@@ -20,13 +29,24 @@ export function useMatchFeed(id: string) {
   const [connection, reconnect] = useState(0);
   const [top, setTop] = useState<Extract<MatchEvent, { type: "leaderboard" }>["top"]>();
   const [revision, refresh] = useState(0);
-  const [view, setView] = useState<View>({ status: "loading", balls: [] });
+  const [view, setView] = useState<View>({
+    status: "loading",
+    balls: [],
+    score: emptyScoreboard(),
+  });
   const [version, restart] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
+    const cached = readScorecard(id);
     let feed = emptyFeed();
-    let match: Match | undefined;
+    if (cached) {
+      const { cursor, score, first, balls } = cached;
+      feed = { ...feed, cursor, score, first, balls };
+    }
+    let match = cached?.match;
+    let savedAt = cached?.savedAt;
+    let needsInfo = true;
     let ws: WebSocket | undefined;
     let timer: ReturnType<typeof setTimeout>;
     let attempts = 0;
@@ -62,12 +82,21 @@ export function useMatchFeed(id: string) {
     }
     let generation = 0;
     function show(status: Status, error?: string) {
-      if (!signal.aborted) setView({ match, balls: feed.balls, status, error });
+      if (!signal.aborted)
+        setView({
+          match,
+          balls: feed.balls,
+          score: feed.score,
+          first: feed.first,
+          savedAt,
+          status,
+          error,
+        });
     }
-    function retry() {
+    function retry(offline = !navigator.onLine) {
       if (signal.aborted) return;
       clearTimeout(timer);
-      show(navigator.onLine ? "reconnecting" : "offline");
+      show(offline ? "offline" : "reconnecting");
       if (navigator.onLine) timer = setTimeout(connect, Math.min(30000, 500 * 2 ** attempts++));
     }
     async function connect() {
@@ -79,27 +108,40 @@ export function useMatchFeed(id: string) {
         return;
       }
       try {
-        if (!match) {
-          show("loading");
+        if (needsInfo) {
+          show(match ? "reconnecting" : "loading");
           const info = await matchInfo(id, signal);
           if (current !== generation || signal.aborted) return;
-
-          // Bound memory even after many loops of the demo match.
-          let initial = emptyFeed();
-          let more = true;
-          while (more) {
-            const page = await api<{ balls: Delivery[]; nextSince: number | null }>(
-              history + initial.cursor + "&limit=1000",
-              { signal },
-            );
-            if (current !== generation || signal.aborted) return;
-            initial = feedReducer(initial, page.balls);
-            if (initial.pending.size) throw Error("Incomplete delivery history");
-            more = page.nextSince != null;
+          const server = info.scoreboard;
+          const known = feed.score;
+          const regressed =
+            server.cycle < known.cycle ||
+            (server.cycle === known.cycle &&
+              (server.innings < known.innings ||
+                (server.innings === known.innings && server.deliveries < known.deliveries)));
+          if (!match || regressed) {
+            let initial = emptyFeed();
+            let more = true;
+            while (more) {
+              const page = await api<{ balls: Delivery[]; nextSince: number | null }>(
+                history + initial.cursor + "&limit=1000",
+                { signal },
+              );
+              if (current !== generation || signal.aborted) return;
+              initial = feedReducer(initial, page.balls);
+              if (initial.pending.size) throw Error("Incomplete delivery history");
+              more = page.nextSince != null;
+            }
+            feed = initial;
+          }
+          if (server.cycle > feed.score.cycle && !server.deliveries) {
+            // An admin reset can advance the cycle without committing a delivery.
+            feed = { ...emptyFeed(), cursor: feed.cursor, score: server };
+            savedAt = undefined;
           }
           match = info.match;
-          feed = initial;
-          if ((feed.balls.at(-1)?.cycle ?? 0) < info.scoreboard.cycle) feed.balls = [];
+          needsInfo = false;
+          if (!savedAt || regressed) savedAt = saveScorecard(match, feed);
         }
         const socket = new WebSocket(socketUrl(getConfig().wsUrl, id, feed.cursor));
         ws = socket;
@@ -144,6 +186,7 @@ export function useMatchFeed(id: string) {
               socket.close();
               return;
             }
+            if (match) savedAt = saveScorecard(match, feed);
             attempts = 0;
             checkLines(socket);
             show("live");
@@ -156,8 +199,11 @@ export function useMatchFeed(id: string) {
         };
       } catch (error) {
         if (signal.aborted || current !== generation) return;
-        if (feed.cursor) {
-          retry();
+        if (
+          error instanceof TypeError ||
+          (match && (!(error instanceof ApiError) || error.status >= 500))
+        ) {
+          retry(error instanceof TypeError || !navigator.onLine);
           return;
         }
         match = undefined;

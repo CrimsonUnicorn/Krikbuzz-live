@@ -145,7 +145,7 @@ Deployed web (Vercel) and API; source repository with meaningful commits; contra
 | M7 | P7, P8 | 7.1..7.4, 8.1..8.5 | States, responsive, a11y | Manual + audit |
 | G1 | P9 | 9.1..9.4 | Cross-instance ≤1 s | `redisBus.test.ts`, scale load test |
 | G2 | P10 | 10.1 | 3 grounded highlights | `summary.test.ts` |
-| B1 | P11 | 11.1, 11.2 | Offline scorecard | DevTools offline + Lighthouse |
+| B1 | P11 | 11.1, 11.2 | Offline scorecard | Chromium installability and offline navigation, `offlineStore.test.ts` |
 | NFR-1 | P3, P12, P13 | 3.4, 12.2, 13.4 | p100 < 1 s | load script |
 | NFR-2 | P12, P13 | 12.1, 13.5 | Contract tests, docs | `test:contract` |
 | NFR-3 | P1, P12 | 1.4, 12.3 | No high-severity findings | Security review |

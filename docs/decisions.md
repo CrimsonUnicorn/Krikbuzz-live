@@ -177,3 +177,9 @@ Confirmed requirements are in `problem.md` and user answers (see plan.md §8). A
 ## ADR-025: Prediction settlement and ranking
 - Only fans can submit picks and read personal history. Each completed over has six legal deliveries. An unfinished over at innings end is void along with any unplayed over. A separate voided_at timestamp distinguishes those picks from pending and zero-point scores.
 - Rank the top 100 by cumulative points, with UUID ascending for stable ties. Count only scored predictions and treat ten points as correct.
+
+## ADR-026: Native service worker and public scorecard snapshots
+
+- **Selected:** Use a native service worker served from `public/sw.js` with the Next.js App Router manifest link. Register it in production builds to keep development assets out of the cache. The worker warms public match documents and their hashed assets without credentials. Other offline navigations use a static fallback.
+- **Selected:** Keep a versioned `localStorage` snapshot of public match details, the score for each innings, 200 recent deliveries, and the last contiguous ball sequence. Increment the saved totals from WebSocket replay rather than recomputing from trimmed history.
+- **Verification:** Use Chromium’s installability checks and native install prompt, plus a browser offline replay test. The Lighthouse PWA category is deprecated. [Chrome installation checks](https://developer.chrome.com/docs/lighthouse/pwa/installable-manifest)

@@ -28,7 +28,7 @@ Official documentation links below are the canonical project sites; **confirm ve
 | P7–P8 | Next.js, React, MDN, WAI-ARIA APG, WCAG |
 | P9 | Redis, PostgreSQL advisory locks, ADR-013 |
 | P10 | ADR-012 |
-| P11 | web.dev PWA, MDN Service Worker |
+| P11 | Next.js PWA guide, web.dev install criteria, MDN Service Worker, ADR-026 |
 | P12 | OWASP, Vitest, k6 (optional) |
 | P13 | Docker, Vercel, Render docs |
 
@@ -54,12 +54,14 @@ Official documentation links below are the canonical project sites; **confirm ve
 | Render (backend host, ADR-020) | https://render.com/docs |
 | MDN Service Workers | https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API |
 | web.dev PWA | https://web.dev/learn/pwa |
+| Chromium installability | https://web.dev/articles/install-criteria |
+| Next.js PWA guide | https://nextjs.org/docs/app/guides/progressive-web-apps |
 | WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/ |
 | WCAG quick reference | https://www.w3.org/WAI/WCAG22/quickref/ |
 | OWASP Top 10 | https://owasp.org/www-project-top-ten/ |
 | Grafana k6 (optional load tool) | https://grafana.com/docs/k6/latest/ |
 
-Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt](https://github.com/fastify/fastify-jwt), [@fastify/cors](https://github.com/fastify/fastify-cors). Unconfirmed choice (find official docs when selected): service worker tooling for Next.js (decided in P11 via ADR). Backend host: Render (confirmed).
+Auth libraries: [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [@fastify/jwt](https://github.com/fastify/fastify-jwt), [@fastify/cors](https://github.com/fastify/fastify-cors). The PWA uses the native Service Worker API (ADR-026). Backend host: Render (confirmed).
 
 ## Installed Versions (pinned by package-lock.json, 2026-12-21)
 Node v24.22.2 (engines `>=20`), npm 11.19.1, TypeScript 6.0.3, ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, Fastify 5.12.10, ws 8.23.4 and @types/ws 8.18.2 (added 2026-12-23), tsx 4.23.16, zod 4.6.7, pg 8.23.1, bcryptjs 3.0.3, @fastify/jwt 10.2.10, @fastify/cors 11.4.3, Next.js 16.5.3, React 19.3.1. Docker images: `postgres:16-alpine`, `redis:7-alpine`.
@@ -102,6 +104,8 @@ Files marked **(exists)** are in the repo as of the end of Phase 8; all others a
 | `apps/api/src/modules/ask/*` (exists) | Intent routing, stats and verified answers |
 | `apps/api/src/modules/summary/*`, `apps/api/migrations/007_summaries.sql`, `apps/api/test/summary.test.ts` (exist) | Completed innings detection, grounded generation and summary history |
 | `apps/web/src/components/InningsSummary.tsx`, `apps/web/src/lib/summaries.ts` (exist) | Live highlights and HTTP history merge |
+| `apps/web/public/manifest.webmanifest`, `apps/web/public/sw.js`, `apps/web/public/icons/` (exist) | Installable app and public shell cache |
+| `apps/web/src/lib/offlineStore.ts`, `apps/web/src/components/OfflineBanner.tsx` (exist) | Bounded scorecard snapshots, offline view and replay cursor |
 
 ## Requirement to Implementation Reference
 See the traceability table in [plan.md §12](plan.md) and task IDs in [implementation_plan.md](implementation_plan.md).

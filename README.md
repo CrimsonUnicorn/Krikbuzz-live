@@ -115,6 +115,15 @@ docker compose -f docker-compose.scale.yml down
 
 The contract suite (`npm run test:contract`) is planned for Phase 12.
 
+## Installable app and offline scorecard (tested locally in Chromium)
+
+Open a production build on HTTPS or localhost and choose **Install app** when the browser offers it. The installed app opens the demo scorecard. Visit a match online to save its score, then reopen the same match without a connection. The offline view shows the last known totals and recent deliveries, with a timestamp. Live updates resume from the last saved ball when the connection returns.
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_WS_URL=ws://localhost:4000 npm run build
+npm run start -w apps/web
+```
+
 ## Build and Deployment (planned)
 Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
 

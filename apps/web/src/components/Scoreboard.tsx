@@ -1,23 +1,23 @@
-import { computeScoreboard, type Ball, type Scoreboard as Score } from "@krikbuzz/shared";
+import type { Ball, Scoreboard as Score } from "@krikbuzz/shared";
 import { Crest } from "./Teams";
 import { Stadium } from "./Stadium";
 
 export function Scoreboard({
   title,
-  balls,
   score,
+  first,
+  offline = false,
 }: {
   title: string;
-  balls: Ball[];
   score: Score;
+  first?: Score;
+  offline?: boolean;
 }) {
   const teams = title.split(" vs ");
-  const first =
-    score.innings === 2 ? computeScoreboard(balls.filter((b) => b.innings === 1)) : undefined;
   const target = first && first.runs + 1;
   const remaining = 120 - score.legalBalls;
   return (
-    <section className="hero" aria-label="Live scoreboard">
+    <section className="hero" aria-label={offline ? "Last known scoreboard" : "Live scoreboard"}>
       <Stadium />
       <div className="score-content">
         <div className="eyebrow">

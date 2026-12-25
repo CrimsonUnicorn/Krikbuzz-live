@@ -4,10 +4,10 @@ import { ChatPanel } from "../../../components/ChatPanel";
 import { Leaderboard } from "../../../components/Leaderboard";
 import { InningsSummary } from "../../../components/InningsSummary";
 import { PredictionPanel } from "../../../components/PredictionPanel";
+import { OfflineBanner } from "../../../components/OfflineBanner";
 import { useAuth } from "../../../lib/auth";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { computeScoreboard } from "@krikbuzz/shared";
 import { useMatchFeed } from "../../../lib/useMatchFeed";
 import { Scoreboard, Players } from "../../../components/Scoreboard";
 import { BallFeed, Over, OverChart } from "../../../components/BallFeed";
@@ -26,17 +26,20 @@ function MatchCentre({ id }: { id: string }) {
     connection,
     revision,
     balls,
+    score,
+    first,
+    savedAt,
     match,
     status,
     error,
     retry,
   } = useMatchFeed(id);
   const [panel, select] = useState("feed");
-  const score = computeScoreboard(balls);
+  const offline = status === "offline" || status === "reconnecting";
   const innings = balls.filter((b) => b.innings === score.innings);
   const latest = innings.at(-1);
   const announcement =
-    latest && (latest.wicket || latest.legalBallsInOver === 6)
+    !offline && latest && (latest.wicket || latest.legalBallsInOver === 6)
       ? [
           latest.wicket ? "Wicket!" : "",
           latest.legalBallsInOver === 6 ? "End of over " + latest.over + "." : "",
@@ -47,8 +50,7 @@ function MatchCentre({ id }: { id: string }) {
   const ended =
     score.wickets === 10 ||
     score.legalBalls === 120 ||
-    (score.innings === 2 &&
-      score.runs > computeScoreboard(balls.filter((b) => b.innings === 1)).runs);
+    (score.innings === 2 && score.runs > (first?.runs ?? 0));
   const views = {
     feed: "Ball by ball",
     stats: "Scorecard",
@@ -74,11 +76,26 @@ function MatchCentre({ id }: { id: string }) {
         <div role="alert" className="panel notice">
           {error} <button onClick={retry}>Retry</button>
         </div>
+      ) : offline ? (
+        <div className="offline-scorecard">
+          <OfflineBanner
+            reconnecting={status === "reconnecting"}
+            hasScorecard={!!match}
+            savedAt={savedAt}
+          />
+          {match && (
+            <>
+              <Scoreboard score={score} first={first} title={match.title} offline />
+              <Players score={score} balls={innings} />
+              <BallFeed balls={innings} commentary={false} />
+            </>
+          )}
+        </div>
       ) : !match ? (
         <p>Waiting for a connection…</p>
       ) : (
         <>
-          <Scoreboard score={score} balls={balls} title={match.title} />
+          <Scoreboard score={score} first={first} title={match.title} />
           <Over balls={innings} />
           <div role="group" aria-label="Match view" className="switch">
             {Object.entries(views).map(([key, label]) => (

@@ -3,14 +3,16 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 10 complete and verified locally. Awaiting approval for Phase 11.
-- **Current phase:** P10 complete (next P11)
-- **Current task:** None. Next is 11.1, PWA manifest, service worker and installability.
+- **Stage:** Phase 11 complete and verified locally. Awaiting approval for Phase 12.
+- **Current phase:** P11 complete (next P12)
+- **Current task:** None. Next is 12.1, contract test suite.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Latest phase commit:** `9e7f60e feat(api): scale WebSocket hub across instances with Redis`
-- **Next recommended action:** Review Phase 10 and approve Phase 11.
+- **Latest phase commit:** `feat(web): add PWA with offline scorecard`
+- **Next recommended action:** Review Phase 11 and approve Phase 12.
 
 ## Last Session Summary
+2026-12-25 — Committed Phase 10 as `5ce8005` and completed Phase 11. Chromium installed the PWA, reloaded a last-known scorecard with the web origin stopped, and caught up from seq 210 through 213. All 88 tests, formatting, lint, typecheck and web build passed. Hosted installation remains pending.
+
 2026-12-25 — Committed Phase 9 as `9e7f60e` and completed Phase 10. Added three grounded highlights per completed innings, with verified wording, template fallback and HTTP history. All 86 tests, formatting, lint, typecheck and web build passed. Chromium verified live highlights at 360 px and desktop reload. Live Groq and hosted verification remain pending.
 
 2026-12-25 — Completed Phase 9. HAProxy split 50 clients evenly across two APIs. Live p50/p99/max were 21/61/61 ms across 440 samples, and five reconnects preserved ordered sequences. Killing the simulator leader shifted control to the other API. All 82 tests, formatting, lint, typecheck, web build and the local scale image build passed. Hosted verification remains pending.
@@ -42,6 +44,8 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 11 added the web manifest, icons, native service worker, offline fallback and install control, plus the scorecard snapshot store, read-only view and replay tests.
+
 Phase 10 added migration 007, the summary worker and public endpoint, the match-feed highlights card, and persistence and merge tests. Reused rankings and number verification from Ask.
 
 Phase 9 completed the API leader lifecycle, Redis rate-limit store, and the dedicated local Compose stack with HAProxy. Added leader and limiter integration tests and backend distribution checks to the WebSocket load script.
@@ -63,6 +67,9 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 11.2 — 360 px offline reload preserved both innings totals with a 200-delivery cache. Reconnect resumed from seq 210 and applied seq 211–213 in order.
+- 11.1 — Chromium found no installability errors, showed the install prompt, installed the PWA and loaded cached match pages and the offline fallback.
 
 - 10.1 — Verified idempotent migration, stored innings completion and recovery, exactly three highlights, fallback and ordered delivery. The final ball reached clients while the fake model was pending. Chromium verified live delivery and history after reload.
 
@@ -151,7 +158,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P8 | Web Engagement Features and Accessibility (M7) | 5 | 5 | Completed |
 | P9 | Horizontal Scale with Redis (G1) | 4 | 4 | Completed |
 | P10 | AI Innings Summary (G2) | 1 | 1 | Completed |
-| P11 | PWA with Offline Scorecard (Bonus) | 2 | 0 | Pending |
+| P11 | PWA with Offline Scorecard (Bonus) | 2 | 2 | Completed |
 | P12 | Testing, Optimisation and Security Review | 3 | 0 | Pending |
 | P13 | Deployment and Final Documentation | 5 | 0 | Pending |
 
@@ -206,8 +213,8 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P9 | 9.3 | Redis-backed rate limiter | 9.1, 5.2 | Completed |
 | P9 | 9.4 | Two-instance verification | 9.2, 9.3 | Completed |
 | P10 | 10.1 | Innings summary generation, API and UI | 6.2, 8.5 | Completed |
-| P11 | 11.1 | Manifest, service worker and installability | 8.5 | Pending |
-| P11 | 11.2 | Offline scorecard cache | 11.1 | Pending |
+| P11 | 11.1 | Manifest, service worker and installability | 8.5 | Completed |
+| P11 | 11.2 | Offline scorecard cache | 11.1 | Completed |
 | P12 | 12.1 | Contract test suite | 8.5 | Pending |
 | P12 | 12.2 | Performance and load verification | 12.1 | Pending |
 | P12 | 12.3 | Security review | 12.1 | Pending |
@@ -218,7 +225,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |
 
 ## Completed Tasks
-0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8), 9.1–9.4 (Phase 9) and 10.1 (Phase 10). See Completion Notes in implementation_plan.md.
+0.1-0.5 (Phase 0), 1.1-1.4 (Phase 1), 2.1-2.7 (Phase 2), 3.1-3.4 (Phase 3), 4.1-4.4 (Phase 4), 5.1-5.5 (Phase 5), 6.1-6.4 (Phase 6), 7.1-7.4 (Phase 7), 8.1-8.5 (Phase 8), 9.1–9.4 (Phase 9), 10.1 (Phase 10) and 11.1–11.2 (Phase 11). See Completion Notes in implementation_plan.md.
 
 ## Pending Tasks
-Phases P11–P13 (10 tasks), starting with 11.1.
+Phases P12–P13 (8 tasks), starting with 12.1.

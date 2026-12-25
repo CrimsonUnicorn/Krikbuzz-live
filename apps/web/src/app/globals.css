@@ -764,6 +764,15 @@ ol {
   margin: 8px 0 0;
   padding-inline-start: 22px;
 }
+.offline-scorecard {
+  display: grid;
+  gap: 16px;
+}
+.offline-banner {
+  padding: 14px 18px;
+  background: #fff7df;
+  color: #594221;
+}
 .action {
   display: inline-flex;
   align-items: center;

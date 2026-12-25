@@ -1,7 +1,27 @@
 import { it, expect } from "vitest";
 import type { Ball } from "@krikbuzz/shared";
 import { attachLines, emptyFeed, feedReducer, socketUrl } from "./feedReducer";
-const ball = (seq: number, cycle = 1) => ({ seq, cycle }) as Ball;
+function ball(seq: number, cycle = 1): Ball {
+  return {
+    type: "ball",
+    seq,
+    cycle,
+    matchId: "demo",
+    createdAt: "2026-12-25T00:00:00.000Z",
+    innings: 1,
+    over: 1,
+    deliveryInOver: 1,
+    legalBallsInOver: 1,
+    isLegal: true,
+    batter: { id: 1, name: "Ari Das" },
+    bowler: { id: 12, name: "Ravi Lal" },
+    runsBat: 1,
+    extrasRuns: 0,
+    totalRuns: 1,
+    extrasType: null,
+    wicket: null,
+  };
+}
 it("reconnects at the last contiguous sequence and flushes gaps without duplicates", () => {
   const first = feedReducer(emptyFeed(), [ball(1), ball(3), ball(1)]);
   expect(socketUrl("ws://localhost", "a b", first.cursor)).toBe(

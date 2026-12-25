@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P10 are complete, and P11 through P13 are pending.
+Status legend: Pending | In Progress | Blocked | Completed. Phases P0 through P11 are complete, and P12 and P13 are pending.
 
 Rules: work one task at a time, in order, respecting dependencies. See README for verified commands. Wait for user approval between phases. Never commit unless asked. Phase IDs and task IDs are used across all docs.
 
@@ -23,7 +23,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P8 | Web Engagement Features and Accessibility (M7) | M7, M4/M5/M6 UI | Completed |
 | P9 | Horizontal Scale with Redis (G1) | G1 | Completed |
 | P10 | AI Innings Summary (G2) | G2 | Completed |
-| P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Pending |
+| P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Completed |
 | P12 | Testing, Optimisation and Security Review | Engineering, all | Pending |
 | P13 | Deployment and Final Documentation | Deployment, all | Pending |
 
@@ -3017,7 +3017,7 @@ When an innings ends, generate and publish a grounded summary with exactly 3 hig
 - [x] Build, lint and typecheck pass
 - [x] Acceptance criteria reviewed
 - [x] docs/progress.md updated
-- [ ] User approval received to start Phase 11
+- [x] User approval received to start Phase 11
 
 **Suggested phase commit:** `feat: add AI innings summary`
 
@@ -3082,7 +3082,7 @@ feat: add AI innings summary
 ## Phase P11: PWA with Offline Scorecard (Bonus)
 
 **Phase ID:** P11
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P0–P8 (all mandatory work) complete and verified
 
 ### Objective
@@ -3101,29 +3101,29 @@ Installable PWA that shows the last known scorecard when offline.
 - docs/troubleshooting.md
 
 ### Phase Verification Commands
-- `Lighthouse PWA audit`
-- `Manual: DevTools offline mode`
+- Chromium installability checks and native prompt
+- Chromium offline navigation and reload with the local production web origin stopped
 
 ### Phase Acceptance Criteria
-- [ ] App installable
-- [ ] Offline load shows last cached scoreboard and recent balls with a clear offline banner
+- [x] App installable
+- [x] Offline load shows last cached scoreboard and recent balls with a clear offline banner
 
 ### Potential Blockers
 - Service worker tooling compatibility with the Next.js version
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [ ] User approval received to start Phase 12
 
 **Suggested phase commit:** `feat(web): add PWA with offline scorecard`
 
 ### Task 11.1: Manifest, service worker and installability
 
-Status: Pending
+Status: Completed
 Dependencies: 8.5
 Requirement Reference: problem.md — Bonus PWA
 
@@ -3131,14 +3131,14 @@ Requirement Reference: problem.md — Bonus PWA
 Make the app installable and cache the app shell.
 
 #### Checklist
-- [ ] Manifest and icons
-- [ ] Service worker registration (tooling chosen via ADR)
-- [ ] App shell caching strategy
+- [x] Manifest and icons
+- [x] Service worker registration (tooling chosen via ADR)
+- [x] App shell caching strategy
 
 #### Files to Create or Modify
-- apps/web/public/manifest.webmanifest (planned)
-- apps/web/public/icons/* (planned)
-- apps/web/src/sw.ts (planned)
+- apps/web/public/manifest.webmanifest
+- apps/web/public/icons/*
+- apps/web/public/sw.js, apps/web/public/offline.html and apps/web/src/components/PwaInstall.tsx
 
 #### Reference Files
 - problem.md — problem.md — Bonus PWA
@@ -3150,29 +3150,32 @@ Make the app installable and cache the app shell.
 Never cache API write calls or WebSocket traffic.
 
 #### Verification
-`Lighthouse PWA installability`
+Chromium DevTools installability checks, native prompt, installation and offline app shell
 
 #### Acceptance Criteria
-- [ ] Install prompt available
-- [ ] Shell loads offline
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Install prompt available
+- [x] Shell loads offline
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Tooling compatibility
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): add PWA manifest and service worker
 
+#### Completion Notes
+2026-12-25 — The production build registered the native worker, loaded cached documents and fallback offline, and passed Chromium installability with a native prompt and successful install. See ADR-026 for tooling.
+
 ### Task 11.2: Offline scorecard cache
 
-Status: Pending
+Status: Completed
 Dependencies: 11.1
 Requirement Reference: problem.md — Bonus offline scorecard
 
@@ -3180,13 +3183,13 @@ Requirement Reference: problem.md — Bonus offline scorecard
 Persist latest scoreboard and balls and render them offline.
 
 #### Checklist
-- [ ] Store latest state in IndexedDB or localStorage on each update
-- [ ] Offline banner and read-only scorecard
-- [ ] Resync via since=lastSeq on reconnect
+- [x] Store latest state in IndexedDB or localStorage on each update
+- [x] Offline banner and read-only scorecard
+- [x] Resync via since=lastSeq on reconnect
 
 #### Files to Create or Modify
-- apps/web/src/lib/offlineStore.ts (planned)
-- apps/web/src/components/OfflineBanner.tsx (planned)
+- apps/web/src/lib/offlineStore.ts
+- apps/web/src/components/OfflineBanner.tsx
 
 #### Reference Files
 - problem.md — problem.md — Bonus offline scorecard
@@ -3198,25 +3201,28 @@ Persist latest scoreboard and balls and render them offline.
 Bound storage size (e.g. last 200 balls).
 
 #### Verification
-`DevTools offline test; npm test -w apps/web`
+`npm test -w apps/web` and Chromium offline reload followed by WebSocket catch-up
 
 #### Acceptance Criteria
-- [ ] Offline shows last scoreboard
-- [ ] Online resumes without gaps
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Offline shows last scoreboard
+- [x] Online resumes without gaps
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Storage quotas
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 feat(web): cache scorecard for offline use
+
+#### Completion Notes
+2026-12-25 — Chromium reloaded a cached mobile scorecard with the web origin stopped. The snapshot retained 200 deliveries and exact totals for both innings. The WebSocket resumed from seq 210, delivered seq 211–213 in order, and matched the live API score. All 88 tests, formatting, lint, typecheck and web build passed.
 
 ---
 

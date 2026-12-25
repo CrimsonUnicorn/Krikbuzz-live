@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../lib/auth";
+import { PwaInstall } from "./PwaInstall";
 export function Header() {
   const { session, ready, logout } = useAuth();
   const path = usePathname();
@@ -28,6 +29,7 @@ export function Header() {
           </Link>
         </nav>
         <div className="account">
+          <PwaInstall />
           {ready &&
             (session ? (
               <>

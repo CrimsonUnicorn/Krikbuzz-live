@@ -1,4 +1,20 @@
+import { z } from "zod";
 import type { Delivery, Scoreboard } from "./types";
+
+const count = z.int().nonnegative();
+const player = z.object({ id: z.int().positive(), name: z.string().min(1) });
+export const scoreboardSchema = z.object({
+  cycle: z.int().positive(),
+  innings: z.int().positive(),
+  runs: count,
+  wickets: count,
+  deliveries: count,
+  legalBalls: count,
+  overs: z.string().regex(/^\d+\.[0-5]$/),
+  runRate: z.number().nonnegative(),
+  batters: z.record(z.string(), player.extend({ runs: count, balls: count, out: z.boolean() })),
+  bowlers: z.record(z.string(), player.extend({ runs: count, legalBalls: count, wickets: count })),
+}) satisfies z.ZodType<Scoreboard>;
 
 export function emptyScoreboard(cycle = 1, innings = 1): Scoreboard {
   return {

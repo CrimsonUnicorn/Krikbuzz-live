@@ -17,6 +17,7 @@ Each area below must have explicit tests before its phase can complete.
 | Chat rate limiting | 5 pass, 6th = 429 in 10 s; window slide; per-user isolation; blocked messages count; Redis store across instances (G1) | 5.2, 5.5, 9.3 |
 | AI failure scenarios | LLM timeout/error/garbage JSON/hang: commentary falls back and ingestion latency unchanged; moderation falls back to rules; ask returns template or refusal, never invented numbers; ask rate limit | 5.4, 6.1, 6.3, 6.4, 10.1 |
 | Innings summary | Three grounded highlights, final-ball delivery while the model is pending, all-out and chase recovery, ignored reset innings, persistence, reload and template fallback | 10.1 |
+| PWA | Chromium install prompt and install, offline navigation with a stopped web origin, exact totals after trimming, read-only scorecard and ordered replay | 11.1, 11.2 |
 
 ## Unit Testing
 - Scoreboard: wides, no-balls, byes, leg-byes, wickets, overs on legal balls, run rate, prefix recompute equivalence.
@@ -80,9 +81,11 @@ Use `docker-compose.scale.yml` for the two-replica run. Its HAProxy response hea
 | M7 | Manual + accessibility audit |
 | G1 | `redisBus.test.ts`, `leader.test.ts`, `ratelimit.redis.test.ts`, two-instance load test |
 | G2 | `summary.test.ts`, `summaries.test.ts`, mobile live and desktop reload checks |
-| B1 | Offline manual + Lighthouse |
+| B1 | Chromium installability and offline navigation, `offlineStore.test.ts` |
 
 ## Results Log
+- **2026-12-25, Phase 11** — All 88 tests (77 API, seven web, four shared), formatting, lint, typecheck and the web build passed. Chromium showed the native install prompt, reported no installability errors and installed the app. At 360 px, reload with the web origin stopped showed the cached score of 90/0, first innings total of 120/0 and the recent deliveries. The snapshot contained 200 balls and retained seq 210. When connectivity returned, WebSocket replay delivered exactly seq 211–213, and the displayed score matched the API. Hosted installation remains pending.
+
 - **2026-12-25, Phase 10** — 86 tests passed (77 API, five web and four shared), plus formatting, lint, typecheck and web build. Integration verified one summary per completed innings, normal and failing model responses, no ball-feed wait on the model, all-out and chase backfill, and exclusion of an abandoned innings. Chromium at 360 px showed exactly three highlights after a live final ball without horizontal overflow. A 1280 px reload restored the same highlights from the public endpoint. Migration 007 reapplied as a no-op. Live Groq verification remains pending.
 
 - **2026-12-25, Phase 9** — All 82 tests passed (74 API, four web and four shared). Formatting, lint, typecheck, web build and the Compose API image build passed. HAProxy distributed 50 WebSockets evenly across two APIs. At a 2.8 s simulator interval, 440 live samples had p50/p99/max of 21/61/61 ms and maximum inter-client spread of 24 ms. Five clients reconnected with no sequence gaps or duplicates. In a separate check, SIGKILL stopped `api-b`, `api-a` took over, and the disconnected client rejoined from seq 31 and received seq 32–34 in order. The same sequence was verified in PostgreSQL-backed history.

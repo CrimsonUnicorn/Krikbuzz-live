@@ -104,6 +104,9 @@ HAProxy can return 503 during startup before its API health checks pass. Wait fo
 ### Chromium runtime for local verification
 The Codespace lacked Chromium runtime libraries, starting with `libatk-1.0.so.0`. Extracting the missing Ubuntu packages in a temporary directory and setting `LD_LIBRARY_PATH` for the smoke test let Chromium launch. The 360 px live update and desktop reload checks passed with the production build.
 
+### PWA offline reload verification
+Combining Playwright’s offline network emulation with Chromium’s navigator state override produced intermittent `ERR_INTERNET_DISCONNECTED` responses on document reload. A separate test stopped the production web origin and changed navigator state. Chromium then reloaded the saved scorecard from the service worker and replayed the missing balls after reconnecting.
+
 ### Web match metadata
 The match detail response returns the cycle in scoreboard.cycle. The public match metadata omits the internal last_seq cursor. The client obtains its reconnect cursor from the last contiguous ball. Chromium verified a reconnect using since=22 and subsequent catch-up.
 
