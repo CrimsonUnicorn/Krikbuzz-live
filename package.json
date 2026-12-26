@@ -22,7 +22,9 @@
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
     "db:migrate": "npm run db:migrate -w apps/api",
-    "test:contract": "vitest run --config tests/contract/vitest.config.ts"
+    "test:contract": "vitest run --config tests/contract/vitest.config.ts",
+    "start:api": "npm run start -w apps/api",
+    "start:production": "npm run db:migrate && npm run start:api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
