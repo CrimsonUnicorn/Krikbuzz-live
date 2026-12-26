@@ -88,6 +88,8 @@ Entries under Resolved were encountered during implementation. The rest are **Po
 - **Prevention:** Measure cross-client receipt spread and server-timestamp deltas; run client on same host for baseline.
 - **Status:** Potential
 
+- **Observed 2026-12-26:** The hosted 50-client run received 440 live samples and five ordered reconnects. The script rejected negative server-relative latencies. Repeat the absolute latency measurement from a clock-synchronized runner.
+
 ### TS-004: Restricted development shell denies local socket access
 On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for its IPC pipe. Running Compose, migrations and database checks in the approved environment with local socket access resolved both errors. Migration rerun and all DB tests passed.
 

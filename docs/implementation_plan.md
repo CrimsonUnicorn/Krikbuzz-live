@@ -3561,7 +3561,7 @@ Confirm WebSocket idle timeout and keepalive pings.
 - [ ] No unresolved blocking errors.
 
 #### Potential Blockers
-- Authenticated access to the Render workspace is required.
+- The API is publicly reachable. Dashboard settings for datastores and proxy trust still need confirmation.
 - Provider free-tier limits
 
 #### Completion Checklist
@@ -3575,7 +3575,7 @@ chore: deploy API
 
 ### Task 13.3: Deploy web to Vercel
 
-Status: Pending
+Status: In progress
 Dependencies: 13.2
 Requirement Reference: problem.md — live link
 
@@ -3583,20 +3583,22 @@ Requirement Reference: problem.md — live link
 Deploy the Next.js client pointing to the deployed API.
 
 #### Checklist
-- [ ] Set NEXT_PUBLIC_API_URL / NEXT_PUBLIC_WS_URL (wss)
-- [ ] Set CORS origin on API
+- [x] Verify the deployed web client uses the Render API over HTTPS and WSS
+- [x] Verify the Vercel origin is allowed by the API
 #### Completion Checklist
 - [ ] Implementation completed.
 - [ ] Verification completed.
-- [ ] Documentation updated.
+- [x] Documentation updated.
 - [ ] progress.md updated.
 
 Suggested commit:
 chore(web): configure production deployment
 
+2026-12-26 — Fresh desktop and mobile Chromium contexts showed the running demo at the public Vercel URL. Authenticated mobile flows still need live acceptance.
+
 ### Task 13.4: Live smoke and acceptance tests
 
-Status: Pending
+Status: In progress
 Dependencies: 13.3
 Requirement Reference: problem.md — Evaluation checklist
 
@@ -3606,7 +3608,7 @@ Run contract and load tests against the live link and fix issues.
 #### Checklist
 - [ ] Contract suite against live
 - [ ] 50-client test against live
-- [ ] Record results and update docs
+- [x] Record current results and update docs
 
 #### Files to Create or Modify
 - docs/testing.md (planned)
@@ -3630,7 +3632,8 @@ Fix only verified failures.
 - [ ] No unresolved blocking errors.
 
 #### Potential Blockers
-- Network latency
+- The load run verified ordered delivery and reconnects. Clock skew blocked the absolute latency check.
+- Authenticated live contract verification needs the seeded admin credentials.
 
 #### Completion Checklist
 - [ ] Implementation completed.

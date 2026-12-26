@@ -3,14 +3,15 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 13 approved. Task 13.1 verified locally.
+- **Stage:** The hosted frontend and API are responding. Task 13.1 is complete.
 - **Current phase:** P13
-- **Current task:** 13.2, provision Render API, PostgreSQL and Key Value.
-- **Blockers:** Authenticated Render workspace access is required for 13.2. Q-07 (Ask auth) remains open.
-- **Latest phase commit:** `test: consolidate contract tests and complete security review`
-- **Next recommended action:** Provision the approved Render services after authenticating the workspace.
+- **Current task:** 13.2–13.4, confirm the hosted backend configuration and finish live verification.
+- **Blockers:** Hosted proxy/datastore configuration and authenticated live contract checks remain unverified. The load test needs a clock-synchronized runner to measure one-way latency. Q-07 (Ask auth) remains open.
+- **Latest phase commit:** `fix(api): configure production startup for Render`
+- **Next recommended action:** Confirm the Render configuration and finish hosted acceptance from a synchronized runner.
 
 ## Last Session Summary
+2026-12-26 — Verified the public Vercel demo at 1280 px and 360 px in separate clean Chromium contexts. Render served match data, and WebSocket deliveries advanced both scoreboards. Public API and anonymous access checks passed. The 50-client hosted run delivered ordered updates across five reconnects. Its server-relative latency samples were negative, so the script rejected the latency measurement.
 2026-12-26 — Completed 13.1. The production image ran migrations twice, passed the health probe and all five contract tests, and stopped cleanly as a non-root process. All 92 workspace tests, formatting, lint and typecheck passed. The owner approved one always-on Render Starter API, Basic PostgreSQL and Starter Key Value for 13.2.
 2026-12-26 — Completed Phase 12. All five contract tests and 90 regression tests passed locally with PostgreSQL and Redis. Formatting, lint, typecheck and the production web build passed. The 50-client test measured p50/p99/max of 9/35/36 ms and five ordered reconnects. Security review added example JWT secret rejection in production and a WebSocket payload limit check. npm audit reported zero advisories. Hosted verification and production proxy configuration remain pending.
 2026-12-25 — Committed Phase 10 as `5ce8005` and completed Phase 11. Chromium installed the PWA, reloaded a last-known scorecard with the web origin stopped, and caught up from seq 210 through 213. All 88 tests, formatting, lint, typecheck and web build passed. Hosted installation remains pending.

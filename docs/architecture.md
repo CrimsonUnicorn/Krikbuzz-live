@@ -1,6 +1,6 @@
 # Architecture
 
-Phases P0–P8 exist, including auth, match storage, simulation, scoreboards, HTTP replay, a single-instance WebSocket hub and the responsive live match client. Later phases are planned. Decisions: [decisions.md](decisions.md). Requirements: [../problem.md](../problem.md).
+The system includes the responsive match client and offline scorecard, the API and simulator, Redis-backed fan-out and quotas, and the Groq integration. [Decisions](decisions.md) · [Requirements](../problem.md) · [Deployment status](progress.md)
 
 ## Architecture Overview
 ```mermaid
@@ -13,7 +13,7 @@ flowchart LR
     WS[ws hub /ws]
     SIM[Simulator]
     SCORE[Over scorer]
-    COM[Commentary worker]
+    COM[Commentary and summary workers]
     BUS[(Event bus)]
   end
   PG[(Postgres)]
@@ -28,6 +28,7 @@ flowchart LR
   BUS --> COM
   API --> PG
   SCORE --> PG
+  COM --> PG
   COM --> LLM
   API --> LLM
   BUS <-.-> RD
@@ -44,7 +45,7 @@ flowchart LR
 | Groq | Commentary, intent routing, phrasing, moderation, summaries |
 | Vitest | Unit, integration, contract tests |
 
-## Proposed Directory Structure (planned)
+## Directory Structure
 ```text
 apps/
   api/
@@ -84,7 +85,7 @@ Layered per module: `routes` (HTTP + zod) → `service` (rules) → `repo` (SQL)
 
 Background workers (leader only when G1 is on): simulator, over scorer, commentary worker, summary worker.
 
-## Database Schema (includes planned tables)
+## Data Model
 ```mermaid
 erDiagram
   users ||--o{ predictions : makes
@@ -96,17 +97,36 @@ erDiagram
   balls ||--o| ball_commentary : has
   matches ||--o{ innings_summaries : has
   teams ||--o{ players : has
-  users { uuid id PK
+  teams ||--o{ matches : home
+  teams ||--o{ matches : away
+  players ||--o{ balls : bats
+  players ||--o{ balls : bowls
+  players |o--o{ balls : dismissed
+  teams {
+    int id PK
+    text name
+  }
+  players {
+    int id PK
+    int team_id FK
+    text name
+  }
+  users {
+    uuid id PK
     text email UK
     text name
     text password_hash
-    text role }
-  matches { text id PK
+    text role
+  }
+  matches {
+    text id PK
     text title
     text status
-    int home_team_id
-    int away_team_id }
-  balls { text match_id PK
+    int home_team_id FK
+    int away_team_id FK
+  }
+  balls {
+    text match_id PK, FK
     int seq PK
     int cycle
     int innings
@@ -114,15 +134,17 @@ erDiagram
     int delivery_in_over
     int legal_balls_in_over
     bool is_legal
-    int batter_id
-    int bowler_id
+    int batter_id FK
+    int bowler_id FK
     int runs_bat
     text extras_type
     int extras_runs
     text wicket_kind
-    int player_out_id
-    timestamptz created_at }
-  predictions { uuid id PK
+    int player_out_id FK
+    timestamptz created_at
+  }
+  predictions {
+    uuid id PK
     uuid user_id FK
     text match_id FK
     int cycle
@@ -131,24 +153,33 @@ erDiagram
     text bucket
     int points
     timestamptz scored_at
-    timestamptz voided_at }
-  chat_messages { uuid id PK
-    text match_id
-    uuid user_id
+    timestamptz voided_at
+  }
+  chat_messages {
+    uuid id PK
+    text match_id FK
+    uuid user_id FK
     text text
-    timestamptz created_at }
-  ball_commentary { text match_id
-    int seq
+    timestamptz created_at
+  }
+  ball_commentary {
+    text match_id PK, FK
+    int seq PK, FK
     text text
-    text source }
-  match_state { text match_id PK
+    text source
+  }
+  match_state {
+    text match_id PK, FK
     int last_seq
     int cycle
-    jsonb sim_state }
-  innings_summaries { text match_id
-    int cycle
-    int innings
-    json highlights }
+    jsonb sim_state
+  }
+  innings_summaries {
+    text match_id PK, FK
+    int cycle PK
+    int innings PK
+    jsonb highlights
+  }
 ```
 Key constraints: `balls` PK (match_id, seq); `predictions` UNIQUE (user_id, match_id, cycle, innings, over); `innings_summaries` PK (match_id, cycle, innings) with exactly three highlight strings; `users.email` unique (case-insensitive); `users.role` in (`fan`,`admin`). Teams and players are fictional.
 
@@ -163,7 +194,7 @@ All under `/api`, JSON. `✱` = contract line from problem.md; others are additi
 | GET `/api/me` | bearer | – | `{user}` |
 | GET `/api/matches` ✱ | none | – | `{matches:[{id,title,status,scoreboard}]}` |
 | GET `/api/matches/:id` | none | – | `{match,scoreboard,...}` |
-| GET `/api/matches/:id/balls?since=` ✱ | none | `since` int ≥ 0 | `{balls:[ball...]}` ordered, all seq>since |
+| GET `/api/matches/:id/balls?since=<seq>` ✱ | none | `since` int ≥ 0 | `{balls:[ball...]}` ordered, all seq>since |
 | POST `/api/matches/:id/predictions` ✱ | bearer | `{innings,over,bucket}` | 201 `{prediction}`; **409** duplicate or over already started; 400/422 invalid body or ineligible over; 401/403 auth |
 | GET `/api/matches/:id/predictions/me` | bearer | – | `{predictions}` |
 | GET `/api/matches/:id/leaderboard` ✱ | none | – | `{leaderboard:[{rank,userId,name,points,...}]}` |
@@ -175,7 +206,7 @@ All under `/api`, JSON. `✱` = contract line from problem.md; others are additi
 
 Replay captures the latest sequence before reading. By default it streams all matching rows in batches of 1,000 in a single JSON response. Optional `limit=1..1000` requests a page with `nextSince` (null at the end). Missing `since` defaults to zero.
 
-Simulation returns `{ok:true, action, running}`, plus `ball` for step or `cycle` for reset. Missing action defaults to step. Start and stop control the local timer. Reset clears the cursor and advances the cycle without changing the timer or deleting history. A restart automatically resumes simulation. The scoreboard describes the latest innings of the current cycle. After reset it is empty until the first new ball.
+Simulation returns `{ok:true, action, running}`, plus `ball` for step or `cycle` for reset. Missing action defaults to step. Start and stop control the local timer. Reset clears the simulator state and advances the cycle. The timer and delivery sequence continue, and previous deliveries stay in history. A restart automatically resumes simulation. The scoreboard describes the latest innings of the current cycle. After reset it is empty until the first new ball.
 
 Ball payload: `{type:"ball", seq, matchId, cycle, innings, over, deliveryInOver, legalBallsInOver, isLegal, batter, bowler, runsBat, extrasType, extrasRuns, totalRuns, wicket, createdAt}`; `over` is 1-based (ADR-016). `deliveryInOver` counts every delivery in the over; `legalBallsInOver` is legal balls completed after this delivery (0–6) and is not incremented by wides/no-balls. Display: scoreboard overs `<completed>.<legal>` (e.g. `12.3`).
 
@@ -337,6 +368,12 @@ Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-li
 | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL` | Web client |
 
 ## Deployment Architecture
+
+The [Vercel frontend](https://krikbuzz-live-lake-one.vercel.app) uses the
+[Render API](https://krikbuzz-api-ywg5.onrender.com/api/health) for HTTP and the
+Render origin for WSS. The second API replica in the diagram represents the
+scale-out configuration verified locally.
+
 ```mermaid
 flowchart LR
   U[Fans' phones] --> V[Vercel: Next.js]
@@ -359,6 +396,17 @@ through the service configuration, including `DATABASE_URL`, `JWT_SECRET`,
 `CORS_ORIGINS` and `REDIS_URL` for Redis-backed delivery. Confirm the Render proxy
 chain before setting `TRUST_PROXY` and verify client IP handling during the hosted
 smoke test. [Render Docker setup](https://render.com/docs/docker) · [Render deploy lifecycle](https://render.com/docs/deploys) · [Fastify proxy trust](https://fastify.dev/docs/latest/Reference/Server/#trustproxy)
+
+## Trade-offs
+
+| Decision | Benefit and cost |
+|---|---|
+| Persist before broadcasting | Clients can replay committed deliveries from PostgreSQL after a disconnect. Every delivery includes a database transaction on the live path. |
+| Redis pub/sub with PostgreSQL replay | Redis fans out live events across instances. Reconnects use durable PostgreSQL history when pub/sub delivery is interrupted. |
+| One simulator leader with Redis enabled | A PostgreSQL advisory lock coordinates one writer and one set of background workers. Takeover waits for the previous lock to release and the new leader to recover its state. |
+| Asynchronous commentary and innings highlights | Model work stays off the delivery path. A live ball can appear before its commentary, and the UI fills it in later. |
+| Grounded statistics for Ask | The API renders answers from stored data. The supported question types are limited to the implemented statistics. |
+| Bounded offline snapshot | The last score and recent deliveries are readable offline. Older history and actions require connectivity. |
 
 ## Coding and Naming Conventions
 TypeScript strict; files `camelCase.ts` for modules, `PascalCase.tsx` for components; DB `snake_case`, JSON `camelCase`; one module per domain with routes/service/repo; no default exports in API; conventional commits (`feat`, `fix`, `test`, `docs`, `chore`, `perf`); tests live beside module in `test/` named `*.test.ts`.
