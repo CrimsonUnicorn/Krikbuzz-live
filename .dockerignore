@@ -1,0 +1,15 @@
+# Allow only inputs needed by the production API build.
+**
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!apps/api/package.json
+!apps/api/Dockerfile
+!apps/api/tsconfig.json
+!apps/api/migrations/**
+!apps/api/src/**
+!apps/web/package.json
+!packages/shared/package.json
+!packages/shared/tsconfig.json
+!packages/shared/src/**
+**/.env*

@@ -3,14 +3,15 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 12 complete and verified locally. Awaiting approval for Phase 13.
-- **Current phase:** P12 complete (next P13)
-- **Current task:** None. Next is 13.1, API Dockerfile and production configuration.
-- **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
+- **Stage:** Phase 13 approved. Task 13.1 verified locally.
+- **Current phase:** P13
+- **Current task:** 13.2, provision Render API, PostgreSQL and Key Value.
+- **Blockers:** Authenticated Render workspace access is required for 13.2. Q-07 (Ask auth) remains open.
 - **Latest phase commit:** `test: consolidate contract tests and complete security review`
-- **Next recommended action:** Review Phase 12 and approve Phase 13.
+- **Next recommended action:** Provision the approved Render services after authenticating the workspace.
 
 ## Last Session Summary
+2026-12-26 — Completed 13.1. The production image ran migrations twice, passed the health probe and all five contract tests, and stopped cleanly as a non-root process. All 92 workspace tests, formatting, lint and typecheck passed. The owner approved one always-on Render Starter API, Basic PostgreSQL and Starter Key Value for 13.2.
 2026-12-26 — Completed Phase 12. All five contract tests and 90 regression tests passed locally with PostgreSQL and Redis. Formatting, lint, typecheck and the production web build passed. The 50-client test measured p50/p99/max of 9/35/36 ms and five ordered reconnects. Security review added example JWT secret rejection in production and a WebSocket payload limit check. npm audit reported zero advisories. Hosted verification and production proxy configuration remain pending.
 2026-12-25 — Committed Phase 10 as `5ce8005` and completed Phase 11. Chromium installed the PWA, reloaded a last-known scorecard with the web origin stopped, and caught up from seq 210 through 213. All 88 tests, formatting, lint, typecheck and web build passed. Hosted installation remains pending.
 
@@ -166,7 +167,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P10 | AI Innings Summary (G2) | 1 | 1 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | 2 | 2 | Completed |
 | P12 | Testing, Optimisation and Security Review | 3 | 3 | Completed |
-| P13 | Deployment and Final Documentation | 5 | 0 | Pending |
+| P13 | Deployment and Final Documentation | 5 | 1 | In progress |
 
 ## Task Status (Completed = verified only)
 
@@ -224,8 +225,8 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P12 | 12.1 | Contract test suite | 8.5 | Completed |
 | P12 | 12.2 | Performance and load verification | 12.1 | Completed |
 | P12 | 12.3 | Security review | 12.1 | Completed |
-| P13 | 13.1 | API Dockerfile and production configuration | 12.3 | Pending |
-| P13 | 13.2 | Provision backend host, Postgres and Redis | 13.1 | Pending |
+| P13 | 13.1 | API Dockerfile and production configuration | 12.3 | Completed |
+| P13 | 13.2 | Provision backend host, Postgres and Redis | 13.1 | Blocked |
 | P13 | 13.3 | Deploy web to Vercel | 13.2 | Pending |
 | P13 | 13.4 | Live smoke and acceptance tests | 13.3 | Pending |
 | P13 | 13.5 | Final documentation review | 13.4 | Pending |

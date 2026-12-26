@@ -25,7 +25,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P10 | AI Innings Summary (G2) | G2 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Completed |
 | P12 | Testing, Optimisation and Security Review | Engineering, all | Completed |
-| P13 | Deployment and Final Documentation | Deployment, all | Pending |
+| P13 | Deployment and Final Documentation | Deployment, all | In progress |
 
 ---
 
@@ -3427,7 +3427,7 @@ fix: address security review findings
 ## Phase P13: Deployment and Final Documentation
 
 **Phase ID:** P13
-**Status:** Pending
+**Status:** In progress
 **Dependencies/prerequisites:** P12 complete
 
 ### Objective
@@ -3470,7 +3470,7 @@ Deploy web on Vercel and the API plus Postgres/Redis on a WebSocket-capable host
 
 ### Task 13.1: API Dockerfile and production configuration
 
-Status: Pending
+Status: Completed
 Dependencies: 12.3
 Requirement Reference: problem.md — live link
 
@@ -3478,11 +3478,11 @@ Requirement Reference: problem.md — live link
 Containerise the API for a WebSocket-capable host.
 
 #### Checklist
-- [ ] Multi-stage Dockerfile
-- [ ] Run migrations on start or release step
-- [ ] Health check and graceful shutdown
-- [ ] Production env documentation
-- [ ] Configure Fastify `trustProxy` for the host's proxy so the login limiter sees real client IPs (TS-P10)
+- [x] Multi-stage Dockerfile
+- [x] Run migrations on start or release step
+- [x] Health check and graceful shutdown
+- [x] Production env documentation
+- [x] Add Fastify `trustProxy` configuration and verify the login limiter with a trusted proxy locally (TS-P10). Confirm the Render proxy chain in 13.2.
 - [x] Reject the placeholder `JWT_SECRET` from `.env.example` in production (verified in 12.3)
 
 #### Files to Create or Modify
@@ -3500,28 +3500,31 @@ Containerise the API for a WebSocket-capable host.
 Non-root user, no secrets in image.
 
 #### Verification
-`docker build; docker run with env; curl health`
+Build from the repository root. Run the migration release command, start the API container, check health, run the contract suite, and verify graceful shutdown.
 
 #### Acceptance Criteria
-- [ ] Container runs and passes health
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] Container runs and passes health
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Image size and build time
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 chore(api): add production Dockerfile
 
+#### Completion Notes
+2026-12-26 — Docker build passed with the tracked lockfile. The unprivileged container applied and reran migrations, became healthy on a custom port, passed five API contract tests with PostgreSQL and Redis, and exited cleanly on SIGTERM. All 92 workspace tests, formatting, lint and typecheck passed.
+
 ### Task 13.2: Provision backend host, Postgres and Redis
 
-Status: Pending
+Status: Blocked
 Dependencies: 13.1
 Requirement Reference: problem.md — live link; G1
 
@@ -3529,10 +3532,11 @@ Requirement Reference: problem.md — live link; G1
 Deploy the API container with Postgres and Redis on Render (ADR-020), keeping the app portable.
 
 #### Checklist
-- [ ] Confirm Render plan/cost for an always-on instance with the user (Q-06) before provisioning
+- [x] Confirm Render plan/cost for an always-on instance with the user (Q-06) before provisioning. Approved one Starter API with Basic PostgreSQL and Starter Key Value, estimated at US$23/month before storage and usage.
 - [ ] Set env vars and secrets via provider
 - [ ] Deploy, run migrations, confirm simulator running
 - [ ] Ensure always-on instance (no sleeping) and persistent WebSocket connections
+- [ ] Confirm the host proxy address chain, configure `TRUST_PROXY` and verify client IPs reach the login limiter
 - [ ] Verify no Render-specific code was introduced (portability check: same Docker image runs locally with env vars only)
 
 #### Files to Create or Modify
@@ -3557,6 +3561,7 @@ Confirm WebSocket idle timeout and keepalive pings.
 - [ ] No unresolved blocking errors.
 
 #### Potential Blockers
+- Authenticated access to the Render workspace is required.
 - Provider free-tier limits
 
 #### Completion Checklist

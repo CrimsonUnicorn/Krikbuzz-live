@@ -14,6 +14,7 @@ const schema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: positiveInt(4000),
     CORS_ORIGINS: z.string().default("http://localhost:3000"),
+    TRUST_PROXY: optionalString,
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
     REDIS_URL: optionalString,
     JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
@@ -72,6 +73,7 @@ export interface Config {
   nodeEnv: "development" | "test" | "production";
   port: number;
   corsOrigins: string[];
+  trustProxy?: string;
   databaseUrl: string;
   redisUrl?: string;
   jwtSecret: string;
@@ -100,6 +102,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     corsOrigins: e.CORS_ORIGINS.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
+    trustProxy: e.TRUST_PROXY,
     databaseUrl: e.DATABASE_URL,
     redisUrl: e.REDIS_URL,
     jwtSecret: e.JWT_SECRET,

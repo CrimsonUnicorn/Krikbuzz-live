@@ -320,7 +320,7 @@ Central Fastify error handler returns `{error:{code,message}}`. Validation → 4
 ## Security Considerations
 Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-list; security headers; secrets only via env; example JWT secret rejected in production; WS payload/origin limits; text-only rendering; LLM inputs treated as untrusted data (prompt-injection resistant prompts, strict JSON outputs, closed intent enum); login rate limit; `npm audit`.
 
-## Environment Configuration (planned `.env.example`)
+## Environment Configuration (`.env.example`)
 | Variable | Purpose |
 |---|---|
 | `PORT` | API port (default 4000) |
@@ -329,6 +329,7 @@ Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-li
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Token signing |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded admin |
 | `CORS_ORIGINS` | Allowed web origins |
+| `TRUST_PROXY` | Optional comma-separated IPs or CIDRs that Fastify can trust for forwarded client addresses |
 | `GROQ_API_KEY`, `GROQ_MODEL` | LLM |
 | `SIM_BALL_INTERVAL_MS` | Default 3000 (max 3000 enforced) |
 | `CHAT_RATE_LIMIT_MAX`, `CHAT_RATE_LIMIT_WINDOW_MS` | Defaults 5 and 10000 |
@@ -346,7 +347,18 @@ flowchart LR
   A1 & A2 --> RD[(Managed Redis)]
   A1 & A2 --> G[Groq]
 ```
-Target host: **Render** (API container, Postgres, Redis; always-on instance, persistent WebSockets). Portability rules (ADR-020): Docker-based, env-var configuration only, no provider-specific code. Migrations on release; health check `/api/health`.
+Target host: **Render** (API container, Postgres, Redis; always-on instance, persistent WebSockets). Portability rules (ADR-020): Docker-based, env-var configuration only, no provider-specific code. Build the API image from the monorepo root with `apps/api/Dockerfile`. The image
+runs Node as the unprivileged `node` user and uses `PORT` for the listener and
+health probe. Node receives SIGTERM directly and closes Fastify, workers,
+WebSockets and database connections.
+
+Run `node --import tsx apps/api/src/db/migrate.ts` from the same image as a release
+step before starting the API. On Render, configure that as the pre-deploy
+command and use `/api/health` for the HTTP health check. Provide runtime variables
+through the service configuration, including `DATABASE_URL`, `JWT_SECRET`,
+`CORS_ORIGINS` and `REDIS_URL` for Redis-backed delivery. Confirm the Render proxy
+chain before setting `TRUST_PROXY` and verify client IP handling during the hosted
+smoke test. [Render Docker setup](https://render.com/docs/docker) · [Render deploy lifecycle](https://render.com/docs/deploys) · [Fastify proxy trust](https://fastify.dev/docs/latest/Reference/Server/#trustproxy)
 
 ## Coding and Naming Conventions
 TypeScript strict; files `camelCase.ts` for modules, `PascalCase.tsx` for components; DB `snake_case`, JSON `camelCase`; one module per domain with routes/service/repo; no default exports in API; conventional commits (`feat`, `fix`, `test`, `docs`, `chore`, `perf`); tests live beside module in `test/` named `*.test.ts`.

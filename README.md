@@ -135,11 +135,32 @@ NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_WS_URL=ws://localhost:4000
 npm run start -w apps/web
 ```
 
-## Build and Deployment (planned)
-Web on Vercel; API container, Postgres and Redis on a WebSocket-capable host. Details in `docs/architecture.md`.
+## Production API container (tested locally)
 
-## Tested Commands
-See `docs/testing.md` for the verification history. The production Dockerfile and hosted deployment are planned for Phase 13.
+Build from the repository root. Use a gitignored `.env.api-docker` with
+`DATABASE_URL`, a generated `JWT_SECRET`, and any optional values listed in
+[the environment example](.env.example). For the commands below, use
+`postgres` and `redis` as the service hostnames and set `PORT=4100`.
+
+```bash
+docker compose -p krikbuzz-live up -d --wait postgres redis
+docker build -f apps/api/Dockerfile -t krikbuzz-api:local .
+docker run --rm --network krikbuzz-live_default --env-file .env.api-docker \
+  krikbuzz-api:local node --import tsx apps/api/src/db/migrate.ts
+docker run --rm --network krikbuzz-live_default --env-file .env.api-docker \
+  -p 127.0.0.1:4100:4100 krikbuzz-api:local
+```
+
+From another terminal, check `curl -fsS http://127.0.0.1:4100/api/health`.
+Set `TRUST_PROXY` to the confirmed proxy IPs or CIDRs when running behind a
+trusted proxy. A direct local container run can leave it blank.
+
+## Hosted deployment (planned)
+
+The API container, PostgreSQL and Redis-compatible Key Value will run on
+Render. The Next.js frontend will run on Vercel. [Deployment architecture](docs/architecture.md#deployment-architecture)
+
+See [the testing record](docs/testing.md#results-log) for verification results.
 
 ## Documentation Index
 | Doc | Purpose |

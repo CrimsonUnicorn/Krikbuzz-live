@@ -91,6 +91,7 @@ Files marked **(exists)** are in the repo as of the end of Phase 8; all others a
 | `apps/api/src/events/redisBus.ts`, `apps/api/test/redisBus.test.ts` (exist) | Redis match event transport and two-listener recovery test |
 | `apps/api/src/leader.ts`, `apps/api/test/leader.test.ts` (exist) | PostgreSQL session advisory-lock leadership and takeover |
 | `apps/api/src/modules/ratelimit/redisStore.ts`, `apps/api/test/ratelimit.redis.test.ts` (exist) | Shared chat and Ask limits |
+| `apps/api/Dockerfile`, `.dockerignore` (exist) | Production API image, migration command and build context allow-list |
 | `docker-compose.scale.yml`, `docker/scale.Dockerfile`, `docker/scale-haproxy.cfg` (exist) | Local two-instance stack and leader-aware simulator routing |
 | `apps/api/migrations/002_matches.sql`, `003_balls.sql` (exists) | Squads, seed, cursor and deliveries |
 | `apps/api/src/modules/realtime/*` (exists) | Upgrade, hub, replay, fan-out |

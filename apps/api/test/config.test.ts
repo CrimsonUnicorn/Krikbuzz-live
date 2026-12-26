@@ -15,6 +15,13 @@ describe("loadConfig", () => {
     expect(config.askRateLimit).toEqual({ max: 10, windowMs: 60_000 });
     expect(config.redisUrl).toBeUndefined();
     expect(config.corsOrigins).toEqual(["http://localhost:3000"]);
+    expect(config.trustProxy).toBeUndefined();
+  });
+
+  it("reads a trusted proxy allow-list", () => {
+    expect(loadConfig({ ...valid, TRUST_PROXY: " 10.0.0.10,10.0.1.0/24 " }).trustProxy).toBe(
+      "10.0.0.10,10.0.1.0/24",
+    );
   });
 
   it("rejects a missing DATABASE_URL", () => {

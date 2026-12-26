@@ -33,7 +33,7 @@ Entries under Resolved were encountered during implementation. The rest are **Po
 
 ## TS-P10: Login limiter sees the proxy's IP when deployed (Potential)
 - **Root cause (hypothesis):** Behind a host proxy without `trustProxy`, all clients share one IP, so anyone could lock a victim's email out.
-- **Prevention:** Configure `trustProxy` in task 13.1.
+- **Prevention:** Task 13.1 added the `TRUST_PROXY` allow-list and verified client isolation locally. Confirm the Render proxy addresses and login rate-limit behavior during 13.2.
 - **Status:** Potential
 
 ## TS-P01: Missed or duplicated balls around reconnect (Potential)
@@ -128,3 +128,11 @@ Production previously accepted the placeholder in `.env.example` because it met
 the length requirement. Configuration now rejects that value in production
 and tells the operator to replace it. The config test verifies both production
 rejection and local development compatibility.
+
+## TS-13.1: Non-root process could not read nested source files (Fixed)
+
+The first build from an archived checkout inherited directories without execute
+permission for the runtime user. `COPY --chmod=u=rwX,go=rX` now normalizes source
+and migration permissions in the image. The rebuilt image ran migrations and
+passed all five API contract tests as the unprivileged user. The smoke test
+waited for the API listener before treating the published port as ready.

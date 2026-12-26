@@ -14,7 +14,7 @@ describe("auth hardening", () => {
   beforeAll(async () => {
     db = await createTestDatabase();
     app = buildApp({
-      config: testConfig({ CORS_ORIGINS: "https://web.example" }),
+      config: testConfig({ CORS_ORIGINS: "https://web.example", TRUST_PROXY: "10.0.0.10" }),
       db: db.pool,
       now: () => clock,
     });
@@ -70,6 +70,23 @@ describe("auth hardening", () => {
     const statuses = results.map((res) => res.statusCode);
     expect(statuses.filter((status) => status === 401)).toHaveLength(10);
     expect(statuses.filter((status) => status === 429)).toHaveLength(5);
+  });
+
+  it("keeps login quotas separate for clients behind the configured proxy", async () => {
+    const forwardedLogin = (ip: string, password: string) =>
+      app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        remoteAddress: "10.0.0.10",
+        headers: { "x-forwarded-for": ip },
+        payload: { email: "b@example.com", password },
+      });
+
+    for (let i = 0; i < 10; i++) {
+      expect((await forwardedLogin("192.0.2.11", "wrong-password")).statusCode).toBe(401);
+    }
+    expect((await forwardedLogin("192.0.2.11", "password123")).statusCode).toBe(429);
+    expect((await forwardedLogin("192.0.2.12", "password123")).statusCode).toBe(200);
   });
 
   it("allows only configured CORS origins", async () => {

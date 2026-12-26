@@ -39,7 +39,7 @@ export function buildApp(
   { config, db, now, llm }: AppDependencies,
   options: FastifyServerOptions = {},
 ): FastifyInstance {
-  const app = Fastify(options);
+  const app = Fastify({ trustProxy: config.trustProxy, ...options });
   registerErrorHandler(app);
   registerHttpSecurity(app, config);
   registerAuth(app, config);
