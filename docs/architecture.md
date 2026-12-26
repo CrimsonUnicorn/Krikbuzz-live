@@ -318,7 +318,7 @@ flowchart TD
 Central Fastify error handler returns `{error:{code,message}}`. Validation → 400, auth → 401/403, conflict → 409, moderation → 422, rate limit → 429 with `Retry-After`. LLM errors are caught and degrade to fallbacks; never surfaced as 5xx for commentary or moderation. WS: close codes for invalid params. Client shows retry UI.
 
 ## Security Considerations
-Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-list; security headers; secrets only via env; WS payload/origin limits; text-only rendering; LLM inputs treated as untrusted data (prompt-injection resistant prompts, strict JSON outputs, closed intent enum); login rate limit; `npm audit`.
+Bcrypt hashing; zod validation everywhere; parameterised SQL only; CORS allow-list; security headers; secrets only via env; example JWT secret rejected in production; WS payload/origin limits; text-only rendering; LLM inputs treated as untrusted data (prompt-injection resistant prompts, strict JSON outputs, closed intent enum); login rate limit; `npm audit`.
 
 ## Environment Configuration (planned `.env.example`)
 | Variable | Purpose |

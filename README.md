@@ -113,7 +113,18 @@ npm run loadtest:ws -- --url ws://127.0.0.1:4080 --clients 50 --expected-backend
 docker compose -f docker-compose.scale.yml down
 ```
 
-The contract suite (`npm run test:contract`) is planned for Phase 12.
+### Black-box API contract (tested locally)
+
+Start a migrated API with a seeded admin and a running demo. Export
+`CONTRACT_ADMIN_EMAIL` and `CONTRACT_ADMIN_PASSWORD` for that admin, then run:
+
+```bash
+BASE_URL=http://localhost:4000 npm run test:contract
+```
+
+Use the API origin for `BASE_URL`. Each run creates a fan, submits a prediction
+and chat message, and steps the demo once as admin. Hosted verification is
+tracked in task 13.4.
 
 ## Installable app and offline scorecard (tested locally in Chromium)
 

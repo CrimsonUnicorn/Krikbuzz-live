@@ -17,10 +17,11 @@ The repository records the earlier planning and implementation milestones throug
 | Redis scale-out (`9e7f60e`) | Codex implemented Redis event fan-out, PostgreSQL worker leadership, shared chat and Ask limits, and the two-API Compose stack. A local 50-client test recorded 61 ms maximum delivery latency. A separate test killed the leader and verified takeover and ordered catch-up. |
 | Innings highlights (`5ce8005`) | Codex added completed-innings detection, persistence, live events, and the web card. Tests covered exactly three grounded highlights, invalid and late model responses, and delivery of the final ball while the model was pending. |
 | Offline scorecard (`21ade42`) | Codex added the manifest, service worker, and bounded scorecard snapshots. Chromium verified installation, reload with the web origin stopped, and ordered replay after reconnection. The Phase 11 regression suite passed all 88 tests. |
+| Phase 12 verification | Codex traced the public API contract, added five black-box tests, and ran local load and delivery-path profiling. The 50-client run peaked at 36 ms. Codex reviewed the security controls, added production rejection of the example JWT secret, and verified the WebSocket payload limit. npm reported zero dependency advisories. |
 | Submission documentation | Codex drafted this log using the repository records and this session’s verified work. |
 
 ## AI in the application
 
 Groq is the application’s configured model provider. The API uses it for asynchronous ball commentary, chat moderation, Ask intent classification, and choosing among fact-checked innings highlights. The server computes scores and statistics from stored deliveries and renders Ask answers from those results. Model calls have deadlines and use templates, local rules, or a refusal when appropriate. Local verification used test doubles for model responses. [AI design and fallbacks](docs/architecture.md) · [AI tests](docs/testing.md)
 
-Live Groq checks and hosted verification remain pending in the [progress tracker](docs/progress.md). The formal contract suite, security review, and deployment are tracked in [Phases 12 and 13](docs/implementation_plan.md#phase-p12-testing-optimisation-and-security-review).
+Live Groq checks and hosted verification remain pending in the [progress tracker](docs/progress.md). The local contract, load and security results are in [the testing record](docs/testing.md#results-log). Deployment and hosted acceptance are tracked in [Phase 13](docs/implementation_plan.md#phase-p13-deployment-and-final-documentation).

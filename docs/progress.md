@@ -3,14 +3,15 @@
 Resume point for any AI coding agent. Update after every task. Never mark a task Completed without successful verification.
 
 ## Current State
-- **Stage:** Phase 11 complete and verified locally. Awaiting approval for Phase 12.
-- **Current phase:** P11 complete (next P12)
-- **Current task:** None. Next is 12.1, contract test suite.
+- **Stage:** Phase 12 complete and verified locally. Awaiting approval for Phase 13.
+- **Current phase:** P12 complete (next P13)
+- **Current task:** None. Next is 13.1, API Dockerfile and production configuration.
 - **Blockers:** None. Q-06 (Render plan/cost, before 13.2) and Q-07 (ask auth) remain open.
-- **Latest phase commit:** `feat(web): add PWA with offline scorecard`
-- **Next recommended action:** Review Phase 11 and approve Phase 12.
+- **Latest phase commit:** `test: consolidate contract tests and complete security review`
+- **Next recommended action:** Review Phase 12 and approve Phase 13.
 
 ## Last Session Summary
+2026-12-26 — Completed Phase 12. All five contract tests and 90 regression tests passed locally with PostgreSQL and Redis. Formatting, lint, typecheck and the production web build passed. The 50-client test measured p50/p99/max of 9/35/36 ms and five ordered reconnects. Security review added example JWT secret rejection in production and a WebSocket payload limit check. npm audit reported zero advisories. Hosted verification and production proxy configuration remain pending.
 2026-12-25 — Committed Phase 10 as `5ce8005` and completed Phase 11. Chromium installed the PWA, reloaded a last-known scorecard with the web origin stopped, and caught up from seq 210 through 213. All 88 tests, formatting, lint, typecheck and web build passed. Hosted installation remains pending.
 
 2026-12-25 — Committed Phase 9 as `9e7f60e` and completed Phase 10. Added three grounded highlights per completed innings, with verified wording, template fallback and HTTP history. All 86 tests, formatting, lint, typecheck and web build passed. Chromium verified live highlights at 360 px and desktop reload. Live Groq and hosted verification remain pending.
@@ -44,6 +45,7 @@ Session 3 (2026-12-21): Implemented Phase 0 (tasks 0.1-0.5).
 Sessions 1-2 (2026-12-21): Requirements, clarifications and planning docs.
 
 ## Recently Created or Modified Files
+Phase 12 added `tests/contract`, the root contract command, the production JWT configuration check and security regression coverage. Updated the README, environment example, verification records and AI usage log.
 Phase 11 added the web manifest, icons, native service worker, offline fallback and install control, plus the scorecard snapshot store, read-only view and replay tests.
 
 Phase 10 added migration 007, the summary worker and public endpoint, the match-feed highlights card, and persistence and merge tests. Reused rankings and number verification from Ask.
@@ -67,6 +69,10 @@ Phase 2 added shared types, scoreboard and tests, migrations 002 and 003, the ba
 Phase 1, under `apps/api/`: `migrations/001_users.sql`; `src/modules/users/{repo,routes}.ts`; `src/modules/auth/{routes,service,schemas,seed,loginLimiter}.ts`; `src/plugins/{auth,cors}.ts`; changed `src/{app,server,config}.ts`, `src/plugins/errors.ts`, `package.json`; tests `test/{users.repo,auth,roles,auth.security}.test.ts`, `test/helpers/app.ts`, changed `test/{health,config}.test.ts`. Also `package-lock.json`, `.env.example`, README and docs.
 
 ## Test and Verification Results
+
+- 12.3 — npm audit reported zero advisories. Security regression tests passed, including rejection of the example production JWT secret and oversized WebSocket messages.
+- 12.2 — 50 clients, 440 live delivery samples, five reconnects, and 36 ms maximum delivery latency. Separate PostgreSQL and hub profiling results are in docs/testing.md.
+- 12.1 — Five black-box HTTP and WebSocket tests passed, including signup/login in setup, replay and the admin simulate check.
 
 - 11.2 — 360 px offline reload preserved both innings totals with a 200-delivery cache. Reconnect resumed from seq 210 and applied seq 211–213 in order.
 - 11.1 — Chromium found no installability errors, showed the install prompt, installed the PWA and loaded cached match pages and the offline fallback.
@@ -159,7 +165,7 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P9 | Horizontal Scale with Redis (G1) | 4 | 4 | Completed |
 | P10 | AI Innings Summary (G2) | 1 | 1 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | 2 | 2 | Completed |
-| P12 | Testing, Optimisation and Security Review | 3 | 0 | Pending |
+| P12 | Testing, Optimisation and Security Review | 3 | 3 | Completed |
 | P13 | Deployment and Final Documentation | 5 | 0 | Pending |
 
 ## Task Status (Completed = verified only)
@@ -215,9 +221,9 @@ User-confirmed: Node+TypeScript (Fastify + ws), Postgres, Groq, Vercel + Render 
 | P10 | 10.1 | Innings summary generation, API and UI | 6.2, 8.5 | Completed |
 | P11 | 11.1 | Manifest, service worker and installability | 8.5 | Completed |
 | P11 | 11.2 | Offline scorecard cache | 11.1 | Completed |
-| P12 | 12.1 | Contract test suite | 8.5 | Pending |
-| P12 | 12.2 | Performance and load verification | 12.1 | Pending |
-| P12 | 12.3 | Security review | 12.1 | Pending |
+| P12 | 12.1 | Contract test suite | 8.5 | Completed |
+| P12 | 12.2 | Performance and load verification | 12.1 | Completed |
+| P12 | 12.3 | Security review | 12.1 | Completed |
 | P13 | 13.1 | API Dockerfile and production configuration | 12.3 | Pending |
 | P13 | 13.2 | Provision backend host, Postgres and Redis | 13.1 | Pending |
 | P13 | 13.3 | Deploy web to Vercel | 13.2 | Pending |

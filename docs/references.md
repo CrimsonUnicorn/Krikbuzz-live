@@ -95,6 +95,7 @@ Files marked **(exists)** are in the repo as of the end of Phase 8; all others a
 | `apps/api/migrations/002_matches.sql`, `003_balls.sql` (exists) | Squads, seed, cursor and deliveries |
 | `apps/api/src/modules/realtime/*` (exists) | Upgrade, hub, replay, fan-out |
 | `packages/shared/src/events.ts` (exists) | WebSocket schemas |
+| `tests/contract/api.test.ts`, `tests/contract/vitest.config.ts` (exist) | Black-box HTTP and WebSocket contract against a running API |
 | `scripts/loadtest-ws.mjs` (exists) | Latency and reconnect verification |
 | `apps/api/src/modules/predictions/*`, `004_predictions.sql` (exists) | Locking, scoring and leaderboard |
 | `packages/shared/src/predictions.ts` (exists) | Run buckets and scoring |

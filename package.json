@@ -21,7 +21,8 @@
     "loadtest:ws": "node scripts/loadtest-ws.mjs",
     "dev:api": "npm run dev -w apps/api",
     "dev:web": "npm run dev -w apps/web",
-    "db:migrate": "npm run db:migrate -w apps/api"
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "test:contract": "vitest run --config tests/contract/vitest.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

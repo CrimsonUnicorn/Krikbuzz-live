@@ -7,6 +7,7 @@ const optionalString = z
   .transform((value) => (value && value.trim() !== "" ? value.trim() : undefined));
 
 const positiveInt = (fallback: number) => z.coerce.number().int().positive().default(fallback);
+const exampleJwtSecret = "change-me-to-a-long-random-string-at-least-32-chars";
 
 const schema = z
   .object({
@@ -33,6 +34,13 @@ const schema = z
     GROQ_MODEL: optionalString,
   })
   .superRefine((env, ctx) => {
+    if (env.NODE_ENV === "production" && env.JWT_SECRET.trim() === exampleJwtSecret) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["JWT_SECRET"],
+        message: "Replace the example JWT_SECRET for production",
+      });
+    }
     if (env.GROQ_API_KEY && !env.GROQ_MODEL) {
       ctx.addIssue({
         code: "custom",

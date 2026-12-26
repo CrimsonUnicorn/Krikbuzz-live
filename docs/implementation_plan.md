@@ -24,7 +24,7 @@ Available root scripts include `lint`, `typecheck`, `test`, `build`, `dev:api`, 
 | P9 | Horizontal Scale with Redis (G1) | G1 | Completed |
 | P10 | AI Innings Summary (G2) | G2 | Completed |
 | P11 | PWA with Offline Scorecard (Bonus) | B1 (PWA) | Completed |
-| P12 | Testing, Optimisation and Security Review | Engineering, all | Pending |
+| P12 | Testing, Optimisation and Security Review | Engineering, all | Completed |
 | P13 | Deployment and Final Documentation | Deployment, all | Pending |
 
 ---
@@ -3229,7 +3229,7 @@ feat(web): cache scorecard for offline use
 ## Phase P12: Testing, Optimisation and Security Review
 
 **Phase ID:** P12
-**Status:** Pending
+**Status:** Completed
 **Dependencies/prerequisites:** P0–P8 complete; P9–P11 complete or explicitly deferred with user approval
 
 ### Objective
@@ -3256,25 +3256,25 @@ Consolidate contract, unit and load tests and review security before deployment.
 - `npm run loadtest:ws`
 
 ### Phase Acceptance Criteria
-- [ ] Every mandatory requirement has a passing test
-- [ ] No high-severity findings open
+- [x] Every mandatory requirement has a passing test
+- [x] No high-severity findings open
 
 ### Potential Blockers
 - Hidden contract details differing from assumptions
 
 ### Phase Completion Checklist
-- [ ] All tasks completed and verified
-- [ ] Regression tests passed
-- [ ] Build, lint and typecheck pass
-- [ ] Acceptance criteria reviewed
-- [ ] docs/progress.md updated
-- [ ] Phase summary delivered and user approval received
+- [x] All tasks completed and verified
+- [x] Regression tests passed
+- [x] Build, lint and typecheck pass
+- [x] Acceptance criteria reviewed
+- [x] docs/progress.md updated
+- [ ] User approval received to start Phase 13
 
 **Suggested phase commit:** `test: consolidate contract tests and complete security review`
 
 ### Task 12.1: Contract test suite
 
-Status: Pending
+Status: Completed
 Dependencies: 8.5
 Requirement Reference: problem.md — Required contract; Engineering 15 pts
 
@@ -3282,13 +3282,13 @@ Requirement Reference: problem.md — Required contract; Engineering 15 pts
 A single suite hitting a running instance over HTTP/WS covering every contract line.
 
 #### Checklist
-- [ ] health, signup, login, matches, balls since
-- [ ] WS ball type and increasing seq
-- [ ] predictions, leaderboard, chat, ask, simulate role checks
-- [ ] Configurable BASE_URL so it can run against the live link
+- [x] health, signup, login, matches, balls since
+- [x] WS ball type and increasing seq
+- [x] predictions, leaderboard, chat, ask, simulate role checks
+- [x] Configurable BASE_URL so it can run against the live link
 
 #### Files to Create or Modify
-- tests/contract/*.test.ts (planned)
+- tests/contract/api.test.ts, tests/contract/vitest.config.ts, package.json
 
 #### Reference Files
 - problem.md — problem.md — Required contract; Engineering 15 pts
@@ -3297,31 +3297,34 @@ A single suite hitting a running instance over HTTP/WS covering every contract l
 - docs/troubleshooting.md — known and potential issues
 
 #### Implementation Guidelines
-Run against local and deployed targets.
+Run against a migrated local API with a seeded admin and running demo. Run against the deployed API in task 13.4.
 
 #### Verification
 `BASE_URL=http://localhost:4000 npm run test:contract`
 
 #### Acceptance Criteria
-- [ ] All contract tests pass
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] All contract tests pass
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 test: add black-box contract test suite
 
+#### Completion Notes
+2026-12-26 — All five black-box tests passed with PostgreSQL and Redis. Signup and login run in suite setup. Set the contract admin credentials in the test environment. Hosted verification remains for 13.4.
+
 ### Task 12.2: Performance and load verification
 
-Status: Pending
+Status: Completed
 Dependencies: 12.1
 Requirement Reference: problem.md — Realtime 20 pts
 
@@ -3329,12 +3332,12 @@ Requirement Reference: problem.md — Realtime 20 pts
 Measure and optimise the delivery path.
 
 #### Checklist
-- [ ] Run 50+ client script, record p50/p99
-- [ ] Profile DB write and broadcast path
-- [ ] Tune pool size, indexes and JSON serialisation if needed
+- [x] Run 50+ client script, record p50/p99
+- [x] Profile DB write and broadcast path
+- [x] Tune pool size, indexes and JSON serialisation if needed
 
 #### Files to Create or Modify
-- docs/testing.md (planned)
+- docs/testing.md
 
 #### Reference Files
 - problem.md — problem.md — Realtime 20 pts
@@ -3349,25 +3352,28 @@ Optimise only measured bottlenecks.
 `npm run loadtest:ws`
 
 #### Acceptance Criteria
-- [ ] p100 < 1000 ms with 50 clients
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] p100 < 1000 ms with 50 clients
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - Network variance
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 perf: tune realtime delivery path
 
+#### Completion Notes
+2026-12-26 — 50 local clients, 440 live samples, five reconnects, p50/p99/max of 9/35/36 ms with Redis. A separate instrumented run timed ball writes and 50-client broadcast. No tuning was warranted. See docs/testing.md.
+
 ### Task 12.3: Security review
 
-Status: Pending
+Status: Completed
 Dependencies: 12.1
 Requirement Reference: problem.md — Auth and roles 10 pts
 
@@ -3375,13 +3381,14 @@ Requirement Reference: problem.md — Auth and roles 10 pts
 Review against common web risks and fix findings.
 
 #### Checklist
-- [ ] Checklist: authz on every route, input validation, SQL injection, XSS, CORS, secrets, rate limits, dependency audit (npm audit)
-- [ ] Prompt-injection review for chat, ask and summary
-- [ ] WS origin and payload size limits
+- [x] Checklist: authz on every route, input validation, SQL injection, XSS, CORS, secrets, rate limits, dependency audit (npm audit)
+- [x] Prompt-injection review for chat, ask and summary
+- [x] WS origin and payload size limits
 
 #### Files to Create or Modify
-- docs/testing.md — Security testing (planned)
-- docs/troubleshooting.md (planned)
+- docs/testing.md — Security testing
+- docs/troubleshooting.md
+- apps/api/src/config.ts, apps/api/test/config.test.ts, apps/api/test/ws.connect.test.ts
 
 #### Reference Files
 - problem.md — problem.md — Auth and roles 10 pts
@@ -3393,24 +3400,27 @@ Review against common web risks and fix findings.
 Record findings and fixes; do not disable validations.
 
 #### Verification
-`npm audit; security test suite`
+`npm audit` and `npm test` with PostgreSQL and Redis
 
 #### Acceptance Criteria
-- [ ] No open high-severity items
-- [ ] Relevant tests passed.
-- [ ] No unresolved blocking errors.
+- [x] No open high-severity items
+- [x] Relevant tests passed.
+- [x] No unresolved blocking errors.
 
 #### Potential Blockers
 - None
 
 #### Completion Checklist
-- [ ] Implementation completed.
-- [ ] Verification completed.
-- [ ] Documentation updated.
-- [ ] progress.md updated.
+- [x] Implementation completed.
+- [x] Verification completed.
+- [x] Documentation updated.
+- [x] progress.md updated.
 
 Suggested commit:
 fix: address security review findings
+
+#### Completion Notes
+2026-12-26 — Reviewed authorization, inputs, SQL, rendering, CORS, secrets, rate limits, AI prompts and the WebSocket boundary. Fixed production acceptance of the example JWT secret. Verified payload limit and config in the regression suite. The audit returned zero advisories. Proxy configuration remains in 13.1.
 
 ---
 
@@ -3473,7 +3483,7 @@ Containerise the API for a WebSocket-capable host.
 - [ ] Health check and graceful shutdown
 - [ ] Production env documentation
 - [ ] Configure Fastify `trustProxy` for the host's proxy so the login limiter sees real client IPs (TS-P10)
-- [ ] Reject the placeholder `JWT_SECRET` from `.env.example` in production
+- [x] Reject the placeholder `JWT_SECRET` from `.env.example` in production (verified in 12.3)
 
 #### Files to Create or Modify
 - apps/api/Dockerfile (planned)

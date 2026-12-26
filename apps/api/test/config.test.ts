@@ -26,6 +26,15 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...valid, JWT_SECRET: "short" })).toThrow(/JWT_SECRET/);
   });
 
+  it("rejects the example JWT_SECRET in production", () => {
+    const placeholder = "change-me-to-a-long-random-string-at-least-32-chars";
+    expect(() => loadConfig({ ...valid, NODE_ENV: "production", JWT_SECRET: placeholder })).toThrow(
+      /Replace the example JWT_SECRET/,
+    );
+    expect(loadConfig({ ...valid, NODE_ENV: "production" }).nodeEnv).toBe("production");
+    expect(loadConfig({ ...valid, JWT_SECRET: placeholder }).nodeEnv).toBe("development");
+  });
+
   it("rejects a simulator interval above 3000 ms", () => {
     expect(() => loadConfig({ ...valid, SIM_BALL_INTERVAL_MS: "5000" })).toThrow(
       /SIM_BALL_INTERVAL_MS/,

@@ -93,7 +93,7 @@ On 2026-12-23 Docker socket access failed and tsx reported `listen EPERM` for it
 
 ### Local PostgreSQL tests
 On 2026-12-24, sandboxed connections to both loopback addresses on port 5432 failed with EPERM. The same tests passed with approved local socket access after starting the Compose postgres service.
-The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standalone TypeScript succeeded and the approved build passed unchanged.
+The sandboxed Next.js build also failed to parse TypeScript --showConfig. Standalone TypeScript succeeded and the approved build passed unchanged. The same symptom and recovery were verified in Phase 12 on 2026-12-26.
 
 ### Local Redis verification
 The restricted shell could neither resolve the npm registry nor access the Docker socket. The Redis client installed and the Compose-backed integration test passed with approved network and socket access. The Redis integration test requires `TEST_REDIS_URL` in addition to the PostgreSQL test URL.
@@ -112,3 +112,19 @@ The match detail response returns the cycle in scoreboard.cycle. The public matc
 
 ### Home link accessible name
 The axe label-content-name-mismatch check flagged the brand link. The adjacent brand words lacked a text separator and the explicit accessible name differed. The link now derives its name from the visible words with a space and a visually hidden home suffix. The production axe rerun passed.
+
+## TS-12.1: Vitest supplies its own BASE_URL
+
+The contract suite initially read Vite's asset base `/` in its test worker and
+failed to parse it as an API URL. The Vitest config now reads the shell's
+`BASE_URL` and passes it to the worker as `CONTRACT_API_URL`. Verified with
+`BASE_URL=http://127.0.0.1:4000`.
+
+[Vite built-in environment constants](https://vite.dev/guide/env-and-mode#built-in-constants) · [Vitest test environment](https://vitest.dev/config/env)
+
+## TS-12.2: Example JWT secret accepted in production (Fixed)
+
+Production previously accepted the placeholder in `.env.example` because it met
+the length requirement. Configuration now rejects that value in production
+and tells the operator to replace it. The config test verifies both production
+rejection and local development compatibility.

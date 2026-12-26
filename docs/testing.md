@@ -1,6 +1,6 @@
 # Testing and Verification Strategy
 
-Commands for lint/typecheck/test/build/format:check, `db:migrate`, `dev:api`, `dev:web` exist and were run at the end of Phase 0. `loadtest:ws` was verified locally in Phase 3. `test:contract` is planned for Phase 12.
+Commands for lint/typecheck/test/build/format:check, `db:migrate`, `dev:api`, `dev:web` exist and were run at the end of Phase 0. `loadtest:ws` was verified locally in Phase 3. `test:contract` was verified locally in task 12.1.
 
 ## Tooling
 Vitest for unit/integration; `fastify.inject` for HTTP; `ws` clients for WebSocket tests; `scripts/loadtest-ws.mjs` for the 50-client test; `tests/contract` black-box suite driven by `BASE_URL`.
@@ -34,7 +34,11 @@ Set `TEST_REDIS_URL` to include `redisBus.test.ts`, `leader.test.ts` and `rateli
 Full flow against a running stack: signup → open WS → receive balls → predict → over completes → leaderboard → chat → ask.
 
 ## API Testing (Contract)
-Covers every line of problem.md "Required contract": health; signup/login shapes; matches; balls since; WS ball `type` and increasing `seq`; predictions; leaderboard; chat; ask; simulate 401/403/2xx. Runs on local and live.
+Covers every line of problem.md "Required contract": health; signup/login shapes; matches; balls since; WS ball `type` and increasing `seq`; predictions; leaderboard; chat; ask; simulate 401/403/2xx. Run against a migrated local API with the demo simulator running. Export
+`CONTRACT_ADMIN_EMAIL` and `CONTRACT_ADMIN_PASSWORD` for the seeded admin and run
+`BASE_URL=http://localhost:4000 npm run test:contract`. The suite creates a fan,
+posts a prediction and chat message, and advances the demo by one delivery.
+Hosted verification is tracked in task 13.4.
 
 ## Manual Testing
 Mobile viewport (360 px) and desktop; offline mode (P11); keyboard-only walk-through; screen reader spot check (VoiceOver/NVDA); slow network throttle.
@@ -53,6 +57,16 @@ LLM timeout/error (commentary fallback, moderation fallback, ask template/refusa
 
 ## Security Testing
 Role escalation via signup body; fan hitting simulate; JWT tampering/expiry; SQL injection strings; XSS strings in chat; prompt-injection in chat/ask; CORS origin checks; WS invalid origin/params; `npm audit`; no secrets in repo.
+
+### Phase 12 review (2026-12-26)
+
+| Area | Review and verification |
+|---|---|
+| Authorization and sessions | Checked route registration and guards against the API contract. Public routes expose match data. Prediction submission requires a fan, chat and Ask require a bearer token, and simulate requires an admin. The server loads the current role from the database. Auth and role tests cover these boundaries and the black-box suite checks anonymous, fan and admin simulate requests. |
+| Input, SQL and display | Reviewed route schemas, bounded request fields and parameterized statements. The web renders chat and AI output as React text. Existing validation, match, prediction and chat tests cover those paths. |
+| CORS, quotas and WebSocket transport | Verified HTTP origin and security headers, login quotas, independent chat and Ask quotas, shared Redis limits, WebSocket origin and query handling, and rejection of a message above the 1 KiB limit. Production proxy IP handling remains a deployment check (TS-P10). |
+| Secrets and dependency audit | Production startup now rejects the documented JWT placeholder. The config regression tests cover production and local startup. `npm audit` reported zero advisories for both the tracked lockfile and the local lockfile. |
+| AI prompts | Reviewed chat's untrusted JSON input and local rules fallback, Ask's closed stat intents and server-generated answers, and the summary's exact-line allow-list and template fallback. The regression suite covers model output validation and fallback. Live provider checks remain pending. |
 
 ## Regression Testing
 Full `npm test` and `npm run test:contract` at each phase end. Golden sets: moderation (abusive/benign), Ask (answerable/unanswerable/injection).
@@ -84,6 +98,9 @@ Use `docker-compose.scale.yml` for the two-replica run. Its HAProxy response hea
 | B1 | Chromium installability and offline navigation, `offlineStore.test.ts` |
 
 ## Results Log
+- **2026-12-26, Phase 12** — 90 regression tests (79 API, seven web, four shared) and five black-box contract tests passed. Formatting, lint, typecheck and the production web build passed. Redis tests were enabled. Hosted contract and load verification remain in task 13.4.
+- **2026-12-26, task 12.2** — A local API with Redis and the default simulator interval served 50 clients and 440 measured live deliveries. Latency p50/p99/max was 9/35/36 ms with a 10 ms maximum inter-client spread. Five reconnects caught up in order. A separate instrumented run used real PostgreSQL, in-memory fan-out and a 750 ms delivery interval. BEGIN through COMMIT measured 5.99 ms median and 8.21 ms maximum over nine writes. Synchronous hub work, including validation, JSON serialization and queuing sends to 50 sockets, measured 2.94 ms median and 6.57 ms maximum over eight broadcasts. The measurements did not warrant changes to pool settings, indexes or serialization.
+- **2026-12-26, task 12.1** — All five black-box tests passed against the running local API with PostgreSQL and Redis. The suite setup also verified signup and login with a new fan account.
 - **2026-12-25, Phase 11** — All 88 tests (77 API, seven web, four shared), formatting, lint, typecheck and the web build passed. Chromium showed the native install prompt, reported no installability errors and installed the app. At 360 px, reload with the web origin stopped showed the cached score of 90/0, first innings total of 120/0 and the recent deliveries. The snapshot contained 200 balls and retained seq 210. When connectivity returned, WebSocket replay delivered exactly seq 211–213, and the displayed score matched the API. Hosted installation remains pending.
 
 - **2026-12-25, Phase 10** — 86 tests passed (77 API, five web and four shared), plus formatting, lint, typecheck and web build. Integration verified one summary per completed innings, normal and failing model responses, no ball-feed wait on the model, all-out and chase backfill, and exclusion of an abandoned innings. Chromium at 360 px showed exactly three highlights after a live final ball without horizontal overflow. A 1280 px reload restored the same highlights from the public endpoint. Migration 007 reapplied as a no-op. Live Groq verification remains pending.
